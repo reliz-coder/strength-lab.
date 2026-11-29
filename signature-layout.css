@@ -73,3 +73,10 @@ html[data-precision-theme="light"]{--sig-bg:#f3f5f8;--sig-surface:#fff;--sig-con
 #fitness-overview .fo-priority small{display:block}
 #fitness-overview #fo-muscle-detail{padding:12px;background:var(--sig-control);border-radius:10px;font-size:13px}
 @media(max-width:350px){#fitness-overview .fo-muscle{grid-template-columns:85px minmax(0,1fr) 48px;font-size:12px;gap:5px}}
+
+#app .dl11-table-row.done{cursor:pointer}
+#app .dl11-table-row.done button{font-size:14px!important;font-weight:650}
+#app dialog.dl-edit-set{box-sizing:border-box;width:min(92vw,26rem);max-height:85dvh;overflow:auto;padding:20px;border:1px solid #455362;border-radius:16px;background:#19212b;color:#f4f7fa;color-scheme:dark}
+#app dialog.dl-edit-set::backdrop{background:rgb(0 0 0 / 72%)}
+#app .dl-edit-set input{box-sizing:border-box;width:100%;min-width:0;font-size:16px}
+#app .dl-edit-set .dl11-actions{margin-top:18px}
