@@ -80,3 +80,23 @@ html[data-precision-theme="light"]{--sig-bg:#f3f5f8;--sig-surface:#fff;--sig-con
 #app dialog.dl-edit-set::backdrop{background:rgb(0 0 0 / 72%)}
 #app .dl-edit-set input{box-sizing:border-box;width:100%;min-width:0;font-size:16px}
 #app .dl-edit-set .dl11-actions{margin-top:18px}
+
+#fitness-overview .fo-hero h2{margin:0 0 8px;font-size:20px}
+#fitness-overview .fo-score{font-size:clamp(36px,10vw,46px);margin-bottom:3px}
+#fitness-overview .fo-distribution{height:9px;gap:2px;margin:16px 0 6px}
+#fitness-overview .fo-counts{margin:0}
+#fitness-overview :is(.fo-counts button,.fo-view-lifts,.fo-workouts button){font:inherit;color:inherit;border:0;background:transparent;cursor:pointer}
+#fitness-overview .fo-counts button{min-height:52px;padding:4px}
+#fitness-overview .fo-counts strong{font-size:21px;margin:0}
+#fitness-overview .fo-view-lifts{width:100%;border-top:1px solid #39414b;border-radius:0;text-align:left;font-weight:600;margin-top:8px;padding:12px 0 0;min-height:44px}
+#fitness-overview .fo-view-lifts span{float:right;color:#adb5c0}
+#fitness-overview :is(.fo-workouts button,.fo-trend summary){display:block;text-align:left;width:100%;position:relative;min-height:44px;padding:0 23px 0 0;cursor:pointer;list-style:none}
+#fitness-overview .fo-trend summary::-webkit-details-marker{display:none}
+#fitness-overview :is(.fo-workouts button,.fo-trend summary)::after{content:"›";position:absolute;right:0;top:0;font-size:24px;color:#b1bbc7}
+#fitness-overview .fo-trend[open] summary::after{transform:rotate(90deg)}
+#fitness-overview :is(.fo-workouts,.fo-trend) strong{display:block;font-size:18px;margin-bottom:4px}
+#fitness-overview .fo-days{display:flex;gap:2px;align-items:center;margin-top:10px}
+#fitness-overview .fo-days i{flex:1;max-width:6px;height:6px;border-radius:4px;background:#424b58}
+#fitness-overview .fo-days .logged{background:#c6ced8}
+#fitness-overview .fo-months{display:flex;overflow-x:auto;gap:6px;margin-top:8px}
+#fitness-overview .fo-month{flex:none;display:grid;text-align:center;background:#252d36;padding:6px;border-radius:7px}
