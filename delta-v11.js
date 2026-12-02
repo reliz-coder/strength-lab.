@@ -82,6 +82,15 @@ function editCompleted(exercise,k,onSave){
   Object.assign(input,{name:key,type:"number",inputMode:step==="any"?"decimal":"numeric",min,max,step,required:true,value:set[key]??""});
   label.append(input);fields.append(label);
  }
+ const remaining=exercise.sets.slice(k+1).filter(s=>!s.done);
+ const apply=document.createElement("input");
+ apply.type="checkbox";
+ if(remaining.length){
+  const label=document.createElement("label");
+  label.className="review-apply";
+  label.append(apply," Apply weight to remaining sets");
+  fields.after(label);
+ }
  document.querySelector("#app").append(dialog);
  dialog.onclose=()=>dialog.remove();
  dialog.querySelector('[type="button"]').onclick=()=>dialog.close();
@@ -89,7 +98,13 @@ function editCompleted(exercise,k,onSave){
   event.preventDefault();
   const before={...set};
   for(const input of fields.querySelectorAll("input"))set[input.name]=input.valueAsNumber;
-  if(!persist()){Object.assign(set,before);return}
+  const previousWeights=remaining.map(s=>s.weight);
+  if(apply.checked)remaining.forEach(s=>s.weight=set.weight);
+  if(!persist()){
+   Object.assign(set,before);
+   remaining.forEach((s,i)=>s.weight=previousWeights[i]);
+   return;
+  }
   dialog.close();onSave();
  };
  dialog.showModal();
@@ -113,17 +128,25 @@ function train(){if(selectedDay!==day){selectedDay=day;index=0;active=counts()[0
  screen.querySelector("#dl11-menu").onclick=()=>{const q=screen.querySelector("#dl11-picker");q.hidden=!q.hidden};
  screen.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>move(Number(b.dataset.jump)));
  screen.querySelector("#dl11-prev").onclick=()=>move(index-1);screen.querySelector("#dl11-next").onclick=()=>move(index+1);
- screen.querySelector("#dl11-guide").onclick=()=>{remember();goGuide(ex.name)};
+ screen.querySelector("#dl11-guide").onclick=()=>{window.deltaQuickForm(ex.name,Number(screen.querySelector("#dl11-editor input[data-j]").dataset.j)+1)};
  const slot=screen.querySelector("#dl11-swap-slot"),opts=window.deltaSwapOptions?.(ex.name)||[];
  if(opts.length>1){slot.innerHTML='<section class="dl11-card"><label for="dl11-alt">Alternative exercise</label><select id="dl11-alt">'+opts.map(n=>'<option '+(n===ex.name?"selected":"")+'>'+esc(n)+'</option>').join("")+'</select><p class="dl11-muted">Loads do not transfer between equipment.</p></section>';slot.querySelector("select").onchange=e=>{if(ex.sets.some(s=>s.done)&&!confirm("Replace this exercise and its logged sets?")){e.target.value=ex.name;return}try{if(window.deltaApplySwap(index,e.target.value)){persist();train()}}catch{alert("Could not save substitution.")}}}else screen.querySelector("#dl11-swap").disabled=true;
  screen.querySelector("#dl11-swap").onclick=()=>slot.hidden=!slot.hidden;
  function editor(k){screen.querySelectorAll(".dl11-table-row").forEach((row,i)=>row.classList.toggle("current",i===k));const s=ex.sets[k],ed=screen.querySelector("#dl11-editor");ed.innerHTML='<p class="dl11-kicker">'+(s.done?"EDIT COMPLETED":"SET")+' '+(k+1)+' OF '+ex.sets.length+'</p><div class="dl11-fields">'+[["weight","Weight (lb)",0,10000,"any"],["reps","Reps",1,1000,1],["rir","Reps left",0,10,1]].map(([f,l,min,max,step])=>'<label>'+l+'<input type="number" inputmode="decimal" min="'+min+'" max="'+max+'" step="'+step+'" data-field="'+f+'" data-i="'+index+'" data-j="'+k+'" value="'+esc(s[f])+'"></label>').join("")+'</div><button class="dl11-primary" id="dl11-complete">'+(s.done?"Save Set":"Complete Set")+'</button>'+(s.done?'<button id="dl11-undo" class="dl11-secondary">Mark incomplete</button>':'')+'<input type="checkbox" hidden data-field="done" data-i="'+index+'" data-j="'+k+'" '+(s.done?"checked":"")+'><p class="dl11-muted">Reps left = how many more controlled reps you could do. Dumbbell loads per hand.</p>';
- const previous=old?.sets?.[k];if(previous?.done){const p=document.createElement("p");p.className="dl11-muted";p.textContent="Previous session: "+previous.weight+" lb × "+previous.reps+" reps";ed.querySelector("#dl11-complete").before(p)}ed.querySelectorAll(".dl11-fields input").forEach(input=>{const controls=document.createElement("div");controls.className="dl14-stepper";for(const sign of [-1,1]){const b=document.createElement("button");b.type="button";b.textContent=sign<0?"−":"+";b.setAttribute("aria-label",(sign<0?"Decrease ":"Increase ")+input.dataset.field);b.onclick=()=>{const step=input.dataset.field==="weight"?2.5:1;input.value=Math.max(Number(input.min),Math.min(Number(input.max),(Number(input.value)||0)+sign*step));input.dispatchEvent(new Event("input",{bubbles:true}));};controls.append(b)}input.after(controls)});ed.querySelector("#dl11-complete").onclick=()=>{const inputs=[...ed.querySelectorAll('input[type="number"]')];if(inputs.some(x=>!x.value||!x.checkValidity())){alert("Enter valid weight, reps and RIR.");return}inputs.forEach(x=>{s[x.dataset.field]=Number(x.value)});const was=s.done;s.done=true;if(!persist()){s.done=was;return}const awards=!was?window.deltaRecordFor?.(ex,s,state.sessions,ex.sets.filter((_,i)=>i!==k))||[]:[];const finished=ex.sets.every(t=>t.done),next=draft.findIndex((e,i)=>i>index&&e.sets.some(t=>!t.done)),fallback=draft.findIndex(e=>e.sets.some(t=>!t.done)),destination=next>=0?next:fallback,origin=index,button=ed.querySelector("#dl11-complete");if(!was){lastCompleted={exercise:ex,k};window.deltaStartRest?.(index,k);try{navigator.vibrate?.(20)}catch{}}button.textContent="✓ Set Saved";button.classList.add("dl124-saved");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)button.animate?.([{transform:"scale(.98)"},{transform:"scale(1)"}],{duration:180});button.disabled=true;screen.querySelectorAll("[data-set]").forEach(b=>b.disabled=true);ed.querySelectorAll("input, #dl11-undo, .dl14-stepper button").forEach(b=>b.disabled=true);const row=screen.querySelectorAll(".dl11-table-row")[k];row.classList.add("done");row.querySelector("button").textContent="✓";const notice=document.createElement("div");notice.className="dl124-confirm";notice.setAttribute("role","status");notice.innerHTML='<b>✓ '+(finished&&!was?"Exercise complete":"Set saved")+'</b><small>'+esc(finished&&!was?ex.name+" · "+ex.sets.length+" of "+ex.sets.length+" sets saved": "Set "+(k+1)+" saved on this device")+'</small>'+(finished&&!was?'<small>'+esc(destination>=0?"Up next: "+draft[destination].name:"All exercises complete — review and save your workout")+'</small>':"")+(awards.length?'<small>★ '+esc(awards.join(" · "))+'</small>':"");ed.prepend(notice);setTimeout(()=>{if(page!=="train"||index!==origin||!screen.isConnected||draft[origin]!==ex)return;if(!was&&finished&&destination>=0){move(destination)}else{train();if(!was&&finished&&destination<0){const finish=document.querySelector("#dl11-finish");if(finish){finish.textContent="✓ All sets complete · Save workout";finish.classList.add("dl124-finish");finish.scrollIntoView({block:"center",behavior:"smooth"})}}}const current=document.querySelector("#dl11-editor");if(current){const n=notice.cloneNode(true);current.prepend(n);setTimeout(()=>n.remove(),4000)}},finished&&!was?1100:750)};
+ const comparable=state.sessions.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||Number(b.id)-Number(a.id))
+  .flatMap(session=>session.exercises||[]).find(e=>e.name===ex.name&&(e.equipmentId||"")===(ex.equipmentId||"")&&e.sets?.[k]?.done);
+ const previous=comparable?.sets[k];
+ const targetCard=screen.querySelector(".dl14-target");
+ targetCard.innerHTML='<div class="review-pair"><div><small>Last comparable set</small><strong>'+ (previous?esc(previous.weight)+" lb × "+esc(previous.reps):"First entry")+'</strong></div><div><small>Today’s target</small><strong>'+esc(coach?.weight??s.weight)+' lb × '+esc(coach?.reps??target?.reps??ex.range)+'</strong></div></div><p>'+esc(coach?.reason||rec?.reason||"Build controlled reps within the prescribed range.")+'</p>';
+ ed.querySelectorAll(".dl11-fields input").forEach(input=>{const controls=document.createElement("div");controls.className="dl14-stepper";for(const sign of [-1,1]){const b=document.createElement("button");b.type="button";b.textContent=sign<0?"−":"+";b.setAttribute("aria-label",(sign<0?"Decrease ":"Increase ")+input.dataset.field);b.onclick=()=>{const step=input.dataset.field==="weight"?2.5:1;input.value=Math.max(Number(input.min),Math.min(Number(input.max),(Number(input.value)||0)+sign*step));input.dispatchEvent(new Event("input",{bubbles:true}));};controls.append(b)}input.after(controls)});ed.querySelector("#dl11-complete").onclick=()=>{const inputs=[...ed.querySelectorAll('input[type="number"]')];if(inputs.some(x=>!x.value||!x.checkValidity())){alert("Enter valid weight, reps and RIR.");return}inputs.forEach(x=>{s[x.dataset.field]=Number(x.value)});const was=s.done;s.done=true;if(!persist()){s.done=was;return}const awards=!was?window.deltaRecordFor?.(ex,s,state.sessions,ex.sets.filter((_,i)=>i!==k))||[]:[];const finished=ex.sets.every(t=>t.done),next=draft.findIndex((e,i)=>i>index&&e.sets.some(t=>!t.done)),fallback=draft.findIndex(e=>e.sets.some(t=>!t.done)),destination=next>=0?next:fallback,origin=index,button=ed.querySelector("#dl11-complete");if(!was){lastCompleted={exercise:ex,k};window.deltaStartRest?.(index,k);try{navigator.vibrate?.(20)}catch{}}button.textContent="✓ Set Saved";button.classList.add("dl124-saved");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)button.animate?.([{transform:"scale(.98)"},{transform:"scale(1)"}],{duration:180});button.disabled=true;screen.querySelectorAll("[data-set]").forEach(b=>b.disabled=true);ed.querySelectorAll("input, #dl11-undo, .dl14-stepper button").forEach(b=>b.disabled=true);const row=screen.querySelectorAll(".dl11-table-row")[k];row.classList.add("done");row.querySelector("button").textContent="✓";const notice=document.createElement("div");notice.className="dl124-confirm";notice.setAttribute("role","status");notice.innerHTML='<b>✓ '+(finished&&!was?"Exercise complete":"Set saved")+'</b><small>'+esc(finished&&!was?ex.name+" · "+ex.sets.length+" of "+ex.sets.length+" sets saved": "Set "+(k+1)+" saved on this device")+'</small>'+(finished&&!was?'<small>'+esc(destination>=0?"Up next: "+draft[destination].name:"All exercises complete — review and save your workout")+'</small>':"")+(awards.length?'<small>★ '+esc(awards.join(" · "))+'</small>':"");ed.prepend(notice);setTimeout(()=>{if(page!=="train"||index!==origin||!screen.isConnected||draft[origin]!==ex)return;if(!was&&finished&&destination>=0){move(destination)}else{train();if(!was&&finished&&destination<0){const finish=document.querySelector("#dl11-finish");if(finish){finish.textContent="✓ All sets complete · Save workout";finish.classList.add("dl124-finish");finish.scrollIntoView({block:"center",behavior:"smooth"})}}}const current=document.querySelector("#dl11-editor");if(current){const n=notice.cloneNode(true);current.prepend(n);setTimeout(()=>n.remove(),4000)}},finished&&!was?1100:750)};
  ed.querySelector("#dl11-undo")?.addEventListener("click",()=>{s.done=false;persist();train()});
  }
  function correct(exercise,k){
   editCompleted(exercise,k,()=>{
    if(exercise===ex){
+    screen.querySelectorAll(".dl11-table-row").forEach((row,i)=>row.children[2].textContent=ex.sets[i].weight);
+    const selected=screen.querySelector("#dl11-editor input[data-j]");
+    if(selected)editor(Number(selected.dataset.j));
     const row=screen.querySelectorAll(".dl11-table-row")[k],set=ex.sets[k];
     row.children[2].textContent=set.weight;row.children[3].textContent=set.reps;
     if(Number(screen.querySelector("#dl11-editor input[data-j]")?.dataset.j)===k)editor(k);

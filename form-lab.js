@@ -25,6 +25,7 @@ function renderCheckpoints(name){
  const c=cuesFor(name);
  return '<section class="card form-checkpoints"><div class="eyebrow">FORM LAB · VISUAL CHECKPOINTS</div><h3>What good reps look like</h3><div class="form-diagram" role="img" aria-label="Three checkpoints: stable setup, controlled movement path, and controlled return"><div class="form-step"><span class="form-node">1</span><strong>SETUP</strong><p>'+escapeHTML(c.setup)+'</p></div><div class="form-line">→</div><div class="form-step"><span class="form-node">2</span><strong>MOVE</strong><p>'+escapeHTML(c.path)+'</p></div><div class="form-line">→</div><div class="form-step"><span class="form-node">3</span><strong>RETURN</strong><p>'+escapeHTML(c.tempo)+'</p></div></div><div class="form-checklist">'+c.check.map(x=>'<div><span class="form-check-icon">✓</span>'+escapeHTML(x)+'</div>').join("")+'</div><p class="subtle">These are instructional checkpoints, not real-time camera-based form measurements.</p></section>';
 }
+window.deltaFormCues = cuesFor;
 function videoSearch(name){return "https://www.youtube.com/results?search_query="+encodeURIComponent(name+" exercise form demonstration full repetition")}
 const old=showDetail;
 showDetail=function(){

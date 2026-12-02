@@ -1,0 +1,19 @@
+.review-card,.review-sheet{background:#fffaf5;color:#182331;border:1px solid #d6d5d2;border-radius:18px;padding:18px;margin:12px 0}
+.review-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,480px);box-sizing:border-box;max-height:86dvh;overflow:auto;padding-bottom:max(20px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+.review-sheet::backdrop{background:#101a2599}
+.review-card h2,.review-card h3,.review-sheet h2,.review-sheet h3,.review-card strong,.review-sheet strong{color:#182331}
+.review-card p,.review-sheet p,.review-card label,.review-sheet label{color:#394656}
+.review-card button,.review-sheet button{border:1px solid #c8c2bc;border-radius:10px;background:white;color:#182331;padding:10px 13px;min-height:42px}
+.review-card button.primary,.review-sheet button.primary,.review-sheet button[aria-pressed=true]{background:#a74108;color:white}
+.review-card progress{accent-color:#ba4909;width:100%}
+.review-pair,.review-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.review-pair small,.review-pair strong,.review-sheet label{display:block}
+.review-pair strong{font-size:clamp(16px,5vw,23px)}
+.review-pair div+div{border-left:1px solid #8887;padding-left:12px}
+.review-photos img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#eae7e2;border-radius:10px}
+.review-photos select,.review-sheet input{width:100%;box-sizing:border-box}
+.review-card table{width:100%;text-align:left;border-collapse:collapse}
+.review-card td,.review-card th{padding:7px 3px;border-bottom:1px solid #ddd}
+.review-apply{display:flex;align-items:center;gap:8px;margin:16px 0}
+.review-apply input{width:auto}
+.review-sheet button{margin:3px}
