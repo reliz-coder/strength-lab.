@@ -26,7 +26,8 @@ window.deltaQuickForm=(name,set)=>{
  dialog.append(timer,button("Back to set "+set,()=>dialog.close(),true));dialog.showModal();
 };
 window.deltaProgramReview=()=>{
- const workouts=state.sessions.filter(s=>s.exercises?.some(e=>e.sets?.some(t=>t.done))).slice()
+ const saved=state.sessions||[],unique=window.deltaUniqueSessions?window.deltaUniqueSessions(saved):saved;
+ const workouts=unique.filter(s=>{const sets=(s.exercises||[]).flatMap(e=>e.sets||[]);return sets.length>0&&sets.filter(t=>t.done&&Number(t.reps)>0).length>=Math.ceil(sets.length/2)}).slice()
  .sort((a,b)=>String(a.date).localeCompare(String(b.date))||Number(a.id)-Number(b.id));
  const length=16,count=workouts.length,lastBlock=count-count%length;
  const complete=lastBlock>0;
@@ -34,6 +35,7 @@ window.deltaProgramReview=()=>{
  const panel=document.createElement("section");panel.className="review-card";
  const remaining=length-count%length;
  panel.innerHTML='<h2>Program review</h2><progress aria-label="Progress to next review" max="16" value="'+(count&&count%length===0?length:count%length)+'"></progress><p>'+ (count&&count%length===0?"16 of 16 workouts complete · Review ready":count%length+" of 16 workouts complete · Review in "+remaining+" workouts")+'</p>';
+ panel.insertAdjacentHTML("beforeend",'<p>Latest qualifying workout: '+esc(workouts.at(-1)?.date||"None")+' · '+(saved.length-count)+' records excluded. Review counts unique workouts with at least half their planned sets logged; history is unchanged.</p>');
  panel.append(button(complete?"View latest review":"Preview review",()=>{
   const dialog=sheet(complete?"Program review":"Review in progress");
   const lifts=window.deltaStrengthAnalyze(block,0).lifts;
