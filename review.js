@@ -17,13 +17,15 @@ function button(label,handler,primary=false){
  return b;
 }
 window.deltaQuickForm=(name,set)=>{
- const dialog=sheet("Form guide"),cues=window.deltaFormCues(name);
- dialog.insertAdjacentHTML("beforeend",'<h3>'+esc(name)+'</h3>'+visual(name)+'<p><strong>Setup</strong><br>'+esc(cues.setup)+'</p><p><strong>Movement</strong><br>'+esc(cues.path)+'</p>');
+ const dialog=sheet("Form & setup"),cues=window.deltaFormCues(name);
+ dialog.classList.add("d20-sheet");
+ dialog.insertAdjacentHTML("beforeend",'<h3>'+esc(name)+'</h3>'+visual(name)+(window.delta20Guidance?.(name)||'<p><strong>Setup</strong><br>'+esc(cues.setup)+'</p><p><strong>Movement</strong><br>'+esc(cues.path)+'</p>'));
+ window.delta20MountNotesShortcut?.(dialog,name);
  const timer=document.createElement("p");
  function sync(){const source=document.querySelector("#sl62-time");timer.textContent=source?.closest(".sl62-active")?"Rest · "+source.textContent:""}
  sync();const id=setInterval(sync,500);
  dialog.addEventListener("close",()=>clearInterval(id),{once:true});
- dialog.append(timer,button("Back to set "+set,()=>dialog.close(),true));dialog.showModal();
+ const back=button("‹ Back to set "+set,()=>dialog.close(),true);back.classList.add("d20-back");dialog.prepend(back);dialog.append(timer,button("Back to set "+set,()=>dialog.close(),true));dialog.showModal();
 };
 window.deltaProgramReview=()=>{
  const saved=state.sessions||[],unique=window.deltaUniqueSessions?window.deltaUniqueSessions(saved):saved;

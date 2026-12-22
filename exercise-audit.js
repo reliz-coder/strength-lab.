@@ -7,34 +7,47 @@ const MUSCLE_GROUPS={"chestPress":[["Pectoralis major"],["Anterior deltoids","Tr
 const normalize=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const oldMuscleData=muscleData;
 muscleData=function(name){const group=GROUP[name];if(group&&MUSCLE_GROUPS[group])return MUSCLE_GROUPS[group];return oldMuscleData(name)};
-const oldPhotoFor=photoFor;
-photoFor=function(name){const item=CATALOG[name];if(!item||!item.photo||!item.exact||!PHOTO_RECORDS)return null;return PHOTO_RECORDS.find(x=>normalize(x.name)===normalize(item.photo)&&x.images?.length)||null};
+// Newly commissioned, exercise-specific illustrative endpoint pairs.
+const newFrames={
+ "Cable fly":"Cable_Fly","Cable lateral raise":"Cable_Lateral_Raise",
+ "Cable reverse fly":"Cable_Reverse_Fly","Bayesian cable curl":"Bayesian_Cable_Curl",
+ "Dumbbell Romanian deadlift":"Dumbbell_Romanian_Deadlift","Hip thrust":"Hip_Thrust",
+ "Neutral-grip lat pulldown":"Neutral_Grip_Lat_Pulldown","Single-arm cable row":"Single_Arm_Cable_Row"
+};
+const generated=name=>newFrames[name]?{name,generated:true,images:[0,1].map(i=>"Delta20_"+newFrames[name]+"-"+i+".webp")}:null;
+function catalogRecord(name){const item=CATALOG[name];return item?.photo&&PHOTO_RECORDS?.find(x=>normalize(x.name)===normalize(item.photo)&&x.images?.length)||null}
+photoFor=function(name){return generated(name)||(CATALOG[name]?.exact?catalogRecord(name):null)};
 for(const name of Object.keys(CATALOG))if(!EXERCISES.includes(name))EXERCISES.push(name);
 EXERCISES.sort((a,b)=>a.localeCompare(b));
 visual=function(name){
- const item=CATALOG[name];if(!item){return '<div class="photo-unavailable">No audited exercise image available for this movement.</div>'}
- const record=PHOTO_RECORDS?.find(x=>normalize(x.name)===normalize(item.photo)&&x.images?.length);
- if(!record)return '<div class="photo-unavailable"><strong>Exercise photography '+(PHOTO_STATUS==="loading"?"loading…":"unavailable")+'</strong><p>Technique guidance and muscle map remain available. Photos require a network connection.</p></div>';
- const frames=record.images.slice(0,2),src=p=>PHOTO_ROOT+encodeURI(p);
- const label=item.exact?name:"Related example: "+record.name;
- const photos=frames.map((path,i)=>'<img src="'+src(path)+'" alt="'+escapeHTML(label)+(i?' — finish':' — start')+'">').join("");
- return '<section class="guide-player"><strong>'+escapeHTML(label)+'</strong><div class="guide-frames">'+photos+'</div><button type="button" data-play-guide aria-pressed="false">Play movement</button><label>Playback speed <select data-guide-speed><option value="2.8s">Slow</option><option value="1.5s" selected>Normal</option><option value=".9s">Fast</option></select></label><small>Start and finish photographs · Free Exercise DB / Everkinetic</small></section>';
-
+ const exact=photoFor(name),record=exact||catalogRecord(name);
+ if(!record)return '<div class="photo-unavailable"><strong>No matching visual available</strong><p>Use the written setup and technique guidance below.</p></div>';
+ const label=exact?name:"Related example: "+record.name;
+ const frames=record.images.slice(0,2);
+ const src=p=>PHOTO_ROOT+encodeURI(p);
+ const images=frames.map((path,i)=>'<img '+(i?'hidden':'')+' src="'+src(path)+'" alt="'+escapeHTML(label)+(i?' — second position':' — first position')+'">').join("");
+ const credit=record.generated?"AI-generated instructional illustration. Check alignment against the written setup.":"Free Exercise DB / Everkinetic · "+record.name;
+ return '<section class="d20-player" data-d20-player><div class="d20-frame">'+images+'<span class="d20-position" aria-live="polite">Position 1</span></div>'+(frames.length>1?'<div class="d20-frame-controls"><button type="button" data-d20-frame="0" aria-pressed="true">Position 1</button><button type="button" data-d20-frame="1" aria-pressed="false">Position 2</button><button type="button" data-d20-play aria-pressed="false">▶ Loop</button></div><label class="d20-speed">Loop speed <select data-d20-speed><option value="1800">Slow</option><option value="1100" selected>Normal</option><option value="650">Fast</option></select></label>':'')+(!exact?'<p class="d20-related">Related movement: '+escapeHTML(record.name)+'. Equipment or technique may differ.</p>':'')+'<small class="d20-credit">'+escapeHTML(credit)+' · Two positions, not continuous video.</small></section>';
 };
-document.addEventListener("change",event=>{
- if(event.target.matches("[data-guide-speed]"))
-  event.target.closest(".guide-player").style.setProperty("--guide-speed",event.target.value);
-});
-document.addEventListener("click",event=>{
- const button=event.target.closest("[data-play-guide]");
- if(!button)return;
- const playing=button.getAttribute("aria-pressed")!=="true";
- button.closest(".guide-player").classList.toggle("playing",playing);
- button.setAttribute("aria-pressed",String(playing));
- button.textContent=playing?"Pause movement":"Play movement";
-});
+const timers=new WeakMap();
+function frame(player,i,announce=true){
+ const imgs=player.querySelectorAll(".d20-frame img");if(!imgs[i])return;
+ player.dataset.frame=String(i);
+ imgs.forEach((img,j)=>img.hidden=i!==j);
+ player.querySelectorAll("[data-d20-frame]").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+ player.querySelector(".d20-position").textContent="Position "+(i+1);
+ player.querySelector(".d20-position").setAttribute("aria-live",announce?"polite":"off");
+}
+function stop(player){clearInterval(timers.get(player));timers.delete(player);const b=player.querySelector("[data-d20-play]");if(b){b.setAttribute("aria-pressed","false");b.textContent="▶ Loop"}}
+function play(player){stop(player);const b=player.querySelector("[data-d20-play]");if(!b)return;b.setAttribute("aria-pressed","true");b.textContent="Pause";frame(player,1-Number(player.dataset.frame||0),false);
+ const owner=player.closest("dialog");
+ const timer=setInterval(()=>{if(!player.isConnected||(owner&&!owner.open)){stop(player);return}frame(player,1-Number(player.dataset.frame||0),false)},Number(player.querySelector("[data-d20-speed]").value)||1100);
+ timers.set(player,timer);
+}
+document.addEventListener("click",e=>{const button=e.target.closest("[data-d20-frame],[data-d20-play]");if(!button)return;const player=button.closest("[data-d20-player]");if(button.hasAttribute("data-d20-frame")){stop(player);frame(player,Number(button.dataset.d20Frame));}else if(timers.has(player))stop(player);else play(player)});
+document.addEventListener("change",e=>{if(e.target.matches("[data-d20-speed]")){const p=e.target.closest("[data-d20-player]");if(timers.has(p))play(p)}});
 const originalShowDetail=showDetail;
-showDetail=function(){originalShowDetail();const item=CATALOG[selectedExercise];const root=document.querySelector("#exerciseDetail");if(!root)return;const media=root.querySelector(".media-card");if(media&&item&&!item.exact){media.classList.add("sl-related-image");const hero=media.querySelector(".sl-main-exercise-photo>span");if(hero)hero.textContent="RELATED MOVEMENT — NOT EXACT EXERCISE"}};
+showDetail=function(){originalShowDetail();const media=document.querySelector("#exerciseDetail .media-card");if(media){media.querySelector(":scope > .eyebrow")?.remove();media.querySelector(".sl-main-exercise-photo")?.remove();const title=document.createElement("h3");title.textContent="Movement reference";media.prepend(title)}};
 const oldGuideView=guideView;
 guideView=function(){oldGuideView();const count=document.querySelector("#libraryList .section-title .subtle");if(count)count.textContent=EXERCISES.length+" exercises and alternatives"};
 render();
