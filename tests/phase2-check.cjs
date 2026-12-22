@@ -30,7 +30,7 @@ assert.equal(unique.filter(n=>context.photoFor(n).generated).length,9);
 assert(context.visual('Cable fly').includes('AI illustration'));assert(context.visual('Cable hip abduction').includes('Related movement'));
 const assets=JSON.parse(read('sw.js').match(/ASSETS=(\[.*?\]);/)[1]);for(const a of assets)assert(fs.existsSync(path.join(root,a.split('?')[0])),a+' missing');
 for(const name of unique)for(const image of context.photoFor(name).images)assert(assets.includes('./guide-media/'+image));
-assert(read('index.html').includes('V 20.0'));assert(read('backup-safety.js').includes('App version 20.0'));assert(read('review.js').includes('delta20Guidance'));assert(read('delta-v11.js').includes('delta20MountNotesShortcut'));
+assert(read('index.html').includes('V 20.1'));assert(read('backup-safety.js').includes('App version 20.1'));assert(read('review.js').includes('delta20Guidance'));assert(read('delta-v11.js').includes('delta20MountNotesShortcut'));
 function all(el){return [el,...el.children.flatMap(all)]}
 function field(d,label){return all(d).find(e=>e.tagName==='label'&&e.textContent===label).children[0]}
 function button(d,text){return all(d).find(e=>e.tagName==='button'&&e.textContent===text)}

@@ -37,11 +37,11 @@ function load(path,mode='cors'){
  events.fetch({request:{url:new URL(path,scope).href,method:'GET',mode},respondWith:p=>result=p});
  return result;
 }
-async function checkUpdate(online,quota=false){
+async function checkUpdate(online,quota=false,damaged=false){
  const trigger={textContent:'Check for updates'},backups=[],alerts=[],navigations=[];
  const context={
   document:{getElementById:id=>id==='refresh-app'?trigger:null},
-  window:{deltaTrainingBackup:()=>({version:2,activeDraft:{day:1}})},
+  window:{deltaTrainingBackup:()=>{if(damaged)throw Error("Malformed");return {version:2,activeDraft:{day:1}}},deltaTrainingRecovery:()=>({format:"delta-lab-recovery",storage:{"strength-lab-data-v1":"{broken"}})},
   localStorage:{setItem:(key,v)=>{if(quota)throw Error('quota');backups.push(v)},getItem:()=>backups.at(-1)},
   fetch:async()=>({ok:online,text:async()=>read('index.html')}),
   alert:m=>alerts.push(m),location:{replace:u=>navigations.push(u)},
@@ -50,7 +50,7 @@ async function checkUpdate(online,quota=false){
  };
  vm.runInNewContext(read('update-check.js'),context);
  await trigger.onclick();
- if(!quota)assert.equal(JSON.parse(backups[0]).activeDraft.day,1);
+ if(!quota){const saved=JSON.parse(backups[0]);if(damaged)assert.equal(saved.storage["strength-lab-data-v1"],"{broken");else assert.equal(saved.activeDraft.day,1)}
  assert.equal(navigations.length,online&&!quota?1:0);
  assert.equal(alerts.length,online&&!quota?0:1);
  if(!online||quota)assert.equal(trigger.disabled,false);
@@ -63,6 +63,8 @@ async function checkUpdate(online,quota=false){
  for(const path of ['./','./index.html?fresh=1'])assert.equal(await load(path,'navigate'),'index.html');
  const paths=JSON.parse(code.match(/ASSETS=(\[.*?\]);/)[1]);
  for(const path of paths)assert(await load(path),path);
+ const photos=paths.filter(p=>p.startsWith("./nutrition-media/"));assert.equal(photos.length,11);
+ for(const photo of photos){assert(read("nutrition-photos.css").includes(photo));assert.equal(await load(photo),photo.slice(2))}
  assert.equal(load('./index.html?check=1'),undefined);
  assert.equal(load('https://elsewhere.example/'),undefined);
  const revision=read('index.html').match(/update-check\.js\?v=(\d+)/)[1];
@@ -82,6 +84,6 @@ async function checkUpdate(online,quota=false){
  fail=false;assert.equal((await inspect(revision,true)).ready,true);
  assert(currentStore.has(lost));
  network=true;assert((await load('./','navigate')).ok);
- await checkUpdate(false);await checkUpdate(true,true);await checkUpdate(true);
+ await checkUpdate(false);await checkUpdate(true,true);await checkUpdate(true);await checkUpdate(true,false,true);
  console.log('PASS: simulated interrupted install, old cache retention, activation, offline navigation and '+paths.length+' assets, missing file detection and repair, offline update, checkpoint failure and successful update.');
 })().catch(e=>{console.error(e);process.exitCode=1});

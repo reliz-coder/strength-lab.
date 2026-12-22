@@ -23,7 +23,7 @@
   async function check(){
    const id=++run,info=await askWorker();
    if(id!==run||!box.isConnected)return;
-   if(info?.ready)show("ready","Ready offline · Workout screens and exercise images saved");
+   if(info?.ready)show("ready","Ready offline · Workout screens and nutrition photos saved");
    else if(info?.current)show("warn","Some files are missing. Check for updates while online.");
    else show("warn","Offline access unconfirmed. Check for updates while online.");
   }
@@ -55,7 +55,8 @@
   const original=visible.textContent;
   visible.textContent="Checking…";visible.disabled=trigger.disabled=true;
   try{
-   const checkpoint=JSON.stringify(window.deltaTrainingBackup());
+   let backup;try{backup=window.deltaTrainingBackup()}catch{backup=window.deltaTrainingRecovery()}
+   const checkpoint=JSON.stringify(backup);
    localStorage.setItem(checkpointKey,checkpoint);
    if(localStorage.getItem(checkpointKey)!==checkpoint)throw Error("Checkpoint failed");
   }catch{

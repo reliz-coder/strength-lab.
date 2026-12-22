@@ -14,7 +14,7 @@ function fixture(data){
  const store=new Map(),downloads=[],alerts=[],dom=new Map(),events={};
  if(data!==undefined)store.set(DATA,JSON.stringify(data));
  let blockedKey='',nextId=0,confirmResult=true,reloads=0;
- const storage={getItem:k=>store.get(k)??null,setItem(k,v){if(k===blockedKey){blockedKey='';throw Error('Quota exceeded')}store.set(k,v)},removeItem:k=>store.delete(k)};
+ const storage={get length(){return store.size},key:i=>[...store.keys()][i]??null,getItem:k=>store.get(k)??null,setItem(k,v){if(k===blockedKey){blockedKey='';throw Error('Quota exceeded')}store.set(k,v)},removeItem:k=>store.delete(k)};
  class El{
   constructor(tag){this.tagName=tag;this.children=[];this.value='';this.textContent='';this.listeners={};this.isConnected=true;this.attrs={};this.classList={toggle(){}}}
   append(...v){this.children.push(...v)}
@@ -137,5 +137,32 @@ function fixture(data){
  interrupted.c.confirm=()=>{interrupted.store.set(DRAFT,JSON.stringify(active));return true};
  interrupted.restore();assert.equal(interrupted.reloads(),0);assert.deepEqual(JSON.parse(interrupted.store.get(DATA)),legacy);
  assert.equal(interrupted.store.get(SAFETY),undefined);assert.equal(interrupted.store.get(DRAFT),JSON.stringify(active));
+ // Reproduce the reported 30 / 3 / 0 counts with legacy-compatible fields.
+ const thirty={sessions:Array.from({length:30},(_,i)=>({...legacy.sessions[0],id:i+1,exercises:[{...exercise,sets:[{weight:" 15.0 ",reps:12,rir:2,done:true}]}]})),measurements:Array.from({length:3},(_,i)=>({date:"2026-10-0"+(i+1),waist:31+i})),progression:{"Cable fly":{weight:15,updated:"2026-10-01T15:00:00Z"}}};
+ const reported=fixture(thirty);reported.store.set('delta-lab-nutrition-v1','{"unchanged":true}');reported.store.set('unrelated-key','do not include');
+ const originalThirty=new Map(reported.store);
+ reported.select('#sl82-export').click();
+ const thirtyExport=JSON.parse(await reported.downloads.at(-1).blob.text());assert.deepEqual(thirtyExport.data,thirty);assert.equal(thirtyExport.compatibilityWarnings,undefined);
+ assert.deepEqual(reported.store,originalThirty);
+ await reported.choose(thirtyExport);assert.equal(reported.select('#sl82-restore').disabled,false);
+ // An unusual but parseable legacy record must be exported, even if unsafe to auto-restore.
+ const unusual={...thirty,progression:{"Cable fly":{custom:"legacy value"}}};
+ reported.store.set(DATA,JSON.stringify(unusual));reported.select('#sl82-export').click();
+ const unusualExport=JSON.parse(await reported.downloads.at(-1).blob.text());
+ assert.deepEqual(unusualExport.data,unusual);assert(unusualExport.compatibilityWarnings.length);
+ await reported.choose(unusualExport);assert.equal(reported.select('#sl82-restore').disabled,true);
+ // Malformed JSON in any key must never stop a lossless recovery download.
+ reported.store.set(DRAFT,' { "unfinished": ');reported.store.set(SNAP,'null ');
+ reported.store.set('delta-lab-pre-update-checkpoint','old checkpoint');reported.store.set(SAFETY,'old restore');
+ const damaged=new Map(reported.store);
+ reported.select('#sl82-export').click();
+ const raw=JSON.parse(await reported.downloads.at(-1).blob.text());assert.equal(raw.format,'delta-lab-recovery');
+ for(const [key,value] of damaged)if(key!=='unrelated-key')assert.equal(raw.storage[key],value,key);
+ assert.equal(raw.storage['unrelated-key'],undefined);assert.deepEqual(reported.store,damaged);
+ await reported.choose(raw);assert.equal(reported.select('#sl82-restore').disabled,true);
+ reported.store.set(DATA,'{broken');reported.select('#sl82-recovery').click();
+ assert.equal(JSON.parse(await reported.downloads.at(-1).blob.text()).storage[DATA],'{broken');
+ assert.equal(reported.c.deltaTrainingRecovery().storage[DATA],'{broken');
+ console.log('PASS: 30-workout/3-measurement/0-profile regression, exact legacy export, safe restore rejection, raw recovery and read-only storage.');
  console.log('PASS: 19.0 import and re-export, verified restore checkpoint, blocked malformed records and unsupported versions, focus return, draft-only export and safety copy, profile activation and deletion, stale notes, malformed inputs, selection races, cancellation, quota rollback, JSON restore, re-export and legacy compatibility.');
 })().catch(err=>{console.error(err);process.exitCode=1});
