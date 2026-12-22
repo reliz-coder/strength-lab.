@@ -20,8 +20,7 @@ function arrange(){
  detail.after(picker);picker.after(search);search.after(list);
  const input=search.querySelector("#search");if(input)input.placeholder="Search all exercises…";
  const heading=list.querySelector(".section-title h2");if(heading)heading.textContent="Matching exercises";
- const select=()=>{if(page!=="guide")return;detail.scrollIntoView({behavior:"smooth",block:"start"})};
- list.addEventListener("click",e=>{if(e.target.closest("[data-ex]"))requestAnimationFrame(select)});
+
 }
 guideView=function(){priorGuide();arrange()};
 render();
