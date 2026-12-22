@@ -5,10 +5,13 @@ const CATALOG={"Cable face pull":{"photo":"Face Pull","exact":true},"Barbell wal
 const GROUP={"Flat dumbbell bench press":"chestPress","Incline dumbbell press":"inclinePress","Dumbbell bench press":"chestPress","Dumbbell incline press":"inclinePress","Cable chest press":"chestPress","Standing cable chest press":"chestPress","Machine chest press":"chestPress","Barbell bench press":"chestPress","Push-up":"chestPress","Cable fly":"chestFly","Low-to-high cable fly":"chestFly","High-to-low cable fly":"chestFly","Pec deck":"chestFly","Dumbbell fly":"chestFly","Lat pulldown":"verticalPull","Neutral-grip lat pulldown":"verticalPull","Single-arm cable lat pulldown":"verticalPull","Assisted pull-up":"verticalPull","Pull-up":"verticalPull","Seated cable row":"horizontalPull","Chest-supported row":"horizontalPull","Single-arm cable row":"horizontalPull","One-arm dumbbell row":"horizontalPull","Chest-supported dumbbell row":"horizontalPull","Machine row":"horizontalPull","Bent-over dumbbell row":"horizontalPull","Straight-arm cable pulldown":"straightPull","Cable pullover":"straightPull","Dumbbell pullover":"straightPull","Machine shoulder press":"shoulderPress","Dumbbell shoulder press":"shoulderPress","Seated dumbbell shoulder press":"shoulderPress","Cable shoulder press":"shoulderPress","Dumbbell lateral raise":"sideDelt","Single-arm cable lateral raise":"sideDelt","Cable lateral raise":"sideDelt","Machine lateral raise":"sideDelt","Reverse pec deck":"rearDelt","Cable reverse fly":"rearDelt","Face pull":"face","Bent-over dumbbell reverse fly":"rearDelt","Dumbbell biceps curl":"biceps","Incline dumbbell curl":"biceps","Cable biceps curl":"biceps","Bayesian cable curl":"biceps","Preacher curl":"biceps","Hammer curl":"hammer","Rope cable hammer curl":"hammer","EZ-bar curl":"biceps","Triceps pressdown":"triceps","Rope triceps pressdown":"triceps","Overhead triceps extension":"triceps","Cable overhead triceps extension":"triceps","Single-arm cable triceps extension":"triceps","Dumbbell overhead triceps extension":"triceps","Close-grip push-up":"triceps","Hack squat":"squat","Leg press":"squat","Goblet squat":"squat","Smith machine squat":"squat","Dumbbell squat":"squat","Bulgarian split squat":"lunge","Walking lunges":"lunge","Dumbbell walking lunges":"lunge","Reverse lunges":"lunge","Dumbbell split squat":"lunge","Smith machine split squat":"lunge","Step-up":"lunge","Romanian deadlift":"hinge","Dumbbell Romanian deadlift":"hinge","Cable Romanian deadlift":"hinge","Dumbbell hip thrust":"glutes","Hip thrust":"glutes","Cable pull-through":"hinge","Lying leg curl":"hamCurl","Lying leg curl machine":"hamCurl","Seated leg curl":"hamCurl","Standing single-leg curl":"hamCurl","Cable leg curl":"hamCurl","Swiss-ball leg curl":"hamCurl","Leg extension":"quadExt","Leg extension machine":"quadExt","Single-leg leg extension":"quadExt","Spanish squat":"quadExt","Cable glute kickback":"glutes","Glute bridge":"glutes","Standing calf raise":"calves","Seated calf raise":"calves","Leg press calf raise":"calves","Single-leg dumbbell calf raise":"calves","Cable crunch":"abs","Hanging knee raise":"kneeRaise","Dead bug":"stability","Plank":"stability","Pallof press":"pallof","Reverse crunch":"abs","Ab wheel rollout":"abs","Hip abduction machine":"hipAbduction","Cable hip abduction":"hipAbduction","Hip adduction machine":"hipAdduction","Cable hip adduction":"hipAdduction"};
 const MUSCLE_GROUPS={"chestPress":[["Pectoralis major"],["Anterior deltoids","Triceps brachii"]],"chestFly":[["Pectoralis major"],["Anterior deltoids"]],"verticalPull":[["Latissimus dorsi","Teres major"],["Biceps brachii","Brachialis","Rhomboids"]],"horizontalPull":[["Latissimus dorsi","Rhomboids","Middle trapezius"],["Posterior deltoids","Biceps brachii"]],"straightPull":[["Latissimus dorsi","Teres major"],["Triceps brachii (long head)","Posterior deltoids"]],"shoulderPress":[["Anterior deltoids","Lateral deltoids"],["Triceps brachii","Upper trapezius"]],"sideDelt":[["Lateral deltoids"],["Supraspinatus","Upper trapezius"]],"rearDelt":[["Posterior deltoids"],["Rhomboids","Middle trapezius"]],"biceps":[["Biceps brachii","Brachialis"],["Brachioradialis"]],"triceps":[["Triceps brachii"],["Anconeus"]],"squat":[["Quadriceps"],["Gluteus maximus","Adductors"]],"lunge":[["Quadriceps","Gluteus maximus"],["Hamstrings","Gluteus medius"]],"hinge":[["Hamstrings","Gluteus maximus"],["Erector spinae","Adductors"]],"hamCurl":[["Hamstrings"],["Gastrocnemius"]],"quadExt":[["Quadriceps"],[]],"glutes":[["Gluteus maximus"],["Hamstrings","Gluteus medius"]],"calves":[["Gastrocnemius","Soleus"],[]],"abs":[["Rectus abdominis","Obliques"],["Transverse abdominis"]],"hip":[["Gluteus medius","Gluteus minimus"],["Tensor fasciae latae"]],"hipAdduction":[["Adductors"],["Gracilis"]],"hipAbduction":[["Gluteus medius","Gluteus minimus"],["Tensor fasciae latae"]],"hammer":[["Brachialis","Brachioradialis"],["Biceps brachii"]],"face":[["Posterior deltoids","Middle trapezius"],["Rhomboids","External rotators"]],"inclinePress":[["Pectoralis major (clavicular head)"],["Anterior deltoids","Triceps brachii"]],"kneeRaise":[["Hip flexors","Rectus abdominis"],["Obliques"]],"pallof":[["Obliques","Transverse abdominis"],["Rectus abdominis"]],"stability":[["Transverse abdominis","Rectus abdominis"],["Obliques"]]};
 const normalize=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+GROUP["Cable face pull"]="face";
+GROUP["Barbell walking lunges"]="lunge";
 const oldMuscleData=muscleData;
 muscleData=function(name){const group=GROUP[name];if(group&&MUSCLE_GROUPS[group])return MUSCLE_GROUPS[group];return oldMuscleData(name)};
 // Newly commissioned, exercise-specific illustrative endpoint pairs.
 const newFrames={
+ "Pallof press":"Pallof_Press",
  "Cable fly":"Cable_Fly","Cable lateral raise":"Cable_Lateral_Raise",
  "Cable reverse fly":"Cable_Reverse_Fly","Bayesian cable curl":"Bayesian_Cable_Curl",
  "Dumbbell Romanian deadlift":"Dumbbell_Romanian_Deadlift","Hip thrust":"Hip_Thrust",
@@ -17,6 +20,7 @@ const newFrames={
 const generated=name=>newFrames[name]?{name,generated:true,images:[0,1].map(i=>"Delta20_"+newFrames[name]+"-"+i+".webp")}:null;
 function catalogRecord(name){const item=CATALOG[name];return item?.photo&&PHOTO_RECORDS?.find(x=>normalize(x.name)===normalize(item.photo)&&x.images?.length)||null}
 photoFor=function(name){return generated(name)||(CATALOG[name]?.exact?catalogRecord(name):null)};
+window.deltaRelatedPhoto=catalogRecord;
 for(const name of Object.keys(CATALOG))if(!EXERCISES.includes(name))EXERCISES.push(name);
 EXERCISES.sort((a,b)=>a.localeCompare(b));
 visual=function(name){
@@ -25,9 +29,10 @@ visual=function(name){
  const label=exact?name:"Related example: "+record.name;
  const frames=record.images.slice(0,2);
  const src=p=>PHOTO_ROOT+encodeURI(p);
- const images=frames.map((path,i)=>'<img '+(i?'hidden':'')+' src="'+src(path)+'" alt="'+escapeHTML(label)+(i?' — second position':' — first position')+'">').join("");
- const credit=record.generated?"AI-generated instructional illustration. Check alignment against the written setup.":"Free Exercise DB / Everkinetic · "+record.name;
- return '<section class="d20-player" data-d20-player><div class="d20-frame">'+images+'<span class="d20-position" aria-live="polite">Position 1</span></div>'+(frames.length>1?'<div class="d20-frame-controls"><button type="button" data-d20-frame="0" aria-pressed="true">Position 1</button><button type="button" data-d20-frame="1" aria-pressed="false">Position 2</button><button type="button" data-d20-play aria-pressed="false">▶ Loop</button></div><label class="d20-speed">Loop speed <select data-d20-speed><option value="1800">Slow</option><option value="1100" selected>Normal</option><option value="650">Fast</option></select></label>':'')+(!exact?'<p class="d20-related">Related movement: '+escapeHTML(record.name)+'. Equipment or technique may differ.</p>':'')+'<small class="d20-credit">'+escapeHTML(credit)+' · Two positions, not continuous video.</small></section>';
+ const names=window.deltaSetupData?.[name]?.positions||["Position 1","Position 2"];
+ const images=frames.map((path,i)=>'<img '+(i?'hidden':'')+' src="'+src(path)+'" data-pose="'+escapeHTML(names[i])+'" alt="'+escapeHTML(label+" — "+names[i])+'">').join("");
+ const credit=record.generated?"AI illustration":"Free Exercise DB / Everkinetic · "+record.name;
+ return '<section class="d20-player" data-d20-player><div class="d20-frame">'+images+'<span class="d20-position" aria-live="polite">'+escapeHTML(names[0])+'</span></div>'+(frames.length>1?'<div class="d20-frame-controls"><button type="button" data-d20-frame="0" aria-pressed="true">Start</button><button type="button" data-d20-frame="1" aria-pressed="false">End</button><button type="button" data-d20-play aria-pressed="false">Play</button></div><label class="d20-speed">Speed <select data-d20-speed><option value="1800">Slow</option><option value="1100" selected>Normal</option><option value="650">Fast</option></select></label>':'')+(!exact?'<p class="d20-related">Related movement: '+escapeHTML(record.name)+'. Equipment or technique may differ.</p>':'')+'<small class="d20-credit">'+escapeHTML(credit)+' · Two-position guide</small></section>';
 };
 const timers=new WeakMap();
 function frame(player,i,announce=true){
@@ -35,10 +40,10 @@ function frame(player,i,announce=true){
  player.dataset.frame=String(i);
  imgs.forEach((img,j)=>img.hidden=i!==j);
  player.querySelectorAll("[data-d20-frame]").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
- player.querySelector(".d20-position").textContent="Position "+(i+1);
+ player.querySelector(".d20-position").textContent=imgs[i].dataset.pose||"Position "+(i+1);
  player.querySelector(".d20-position").setAttribute("aria-live",announce?"polite":"off");
 }
-function stop(player){clearInterval(timers.get(player));timers.delete(player);const b=player.querySelector("[data-d20-play]");if(b){b.setAttribute("aria-pressed","false");b.textContent="▶ Loop"}}
+function stop(player){clearInterval(timers.get(player));timers.delete(player);const b=player.querySelector("[data-d20-play]");if(b){b.setAttribute("aria-pressed","false");b.textContent="Play"}}
 function play(player){stop(player);const b=player.querySelector("[data-d20-play]");if(!b)return;b.setAttribute("aria-pressed","true");b.textContent="Pause";frame(player,1-Number(player.dataset.frame||0),false);
  const owner=player.closest("dialog");
  const timer=setInterval(()=>{if(!player.isConnected||(owner&&!owner.open)){stop(player);return}frame(player,1-Number(player.dataset.frame||0),false)},Number(player.querySelector("[data-d20-speed]").value)||1100);
@@ -46,6 +51,14 @@ function play(player){stop(player);const b=player.querySelector("[data-d20-play]
 }
 document.addEventListener("click",e=>{const button=e.target.closest("[data-d20-frame],[data-d20-play]");if(!button)return;const player=button.closest("[data-d20-player]");if(button.hasAttribute("data-d20-frame")){stop(player);frame(player,Number(button.dataset.d20Frame));}else if(timers.has(player))stop(player);else play(player)});
 document.addEventListener("change",e=>{if(e.target.matches("[data-d20-speed]")){const p=e.target.closest("[data-d20-player]");if(timers.has(p))play(p)}});
+document.addEventListener("error",event=>{
+ const img=event.target,player=img.closest?.("[data-d20-player]");
+ if(!player||img.tagName!=="IMG")return;
+ stop(player);const fallback=document.createElement("p");fallback.className="d20-related";
+ fallback.textContent="The images could not load. Use the written guide below.";
+ player.replaceChildren(fallback);
+},true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)document.querySelectorAll("[data-d20-player]").forEach(stop)});
 const originalShowDetail=showDetail;
 showDetail=function(){originalShowDetail();const media=document.querySelector("#exerciseDetail .media-card");if(media){media.querySelector(":scope > .eyebrow")?.remove();media.querySelector(".sl-main-exercise-photo")?.remove();const title=document.createElement("h3");title.textContent="Movement reference";media.prepend(title)}};
 const oldGuideView=guideView;

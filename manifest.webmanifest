@@ -4,8 +4,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0B1423",
-  "theme_color": "#0B1423",
+  "background_color": "#0c0e11",
+  "theme_color": "#0c0e11",
   "description": "Small Inputs. Measurable Change. Evidence-informed strength training and progress tracking.",
   "icons": [
     {

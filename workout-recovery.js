@@ -13,13 +13,49 @@ function restFor(name){
  return 90;
 }
 function clockText(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
-function draftPayload(){return {version:1,day,program:PROGRAMS[day]?.name,cardio,cardioEntry:cardio?window.deltaCardioDraft?.()??null:null,exercises:structuredClone(draft),savedAt:Date.now()}}
-function validPayload(x){return x&&Number.isInteger(x.day)&&x.day>=0&&x.day<PROGRAMS.length&&Array.isArray(x.exercises)&&x.exercises.length>0&&x.exercises.every(e=>e&&typeof e.name==="string"&&Array.isArray(e.sets))}
-function persist(snapshot=false){try{const x=draftPayload();localStorage.setItem(DRAFT_KEY,JSON.stringify(x));savedAt=x.savedAt;if(snapshot)localStorage.setItem(SNAP_KEY,JSON.stringify(x));status();return true}catch(e){status(true);return false}}
+function draftPayload(){return {version:1,day,program:PROGRAMS[day]?.name,cardio,cardioEntry:cardio?window.deltaCardioDraft?.()??window.deltaRestoredCardio??null:null,exercises:structuredClone(draft),savedAt:Date.now()}}
+function validPayload(x){return x&&Number.isInteger(x.day)&&x.day>=0&&x.day<PROGRAMS.length&&Array.isArray(x.exercises)&&x.exercises.length>0&&x.exercises.every(e=>e&&typeof e.name==="string"&&Array.isArray(e.sets)&&e.sets.length&&e.sets.every(t=>t&&typeof t==="object"&&!Array.isArray(t)))}
+// A background tab must never replace the current workout during pagehide.
+let lastDraft, warned=false;
+function sameDraft(a,b){
+ if(a===b)return true;
+ if(!a||!b)return false;
+ try{
+  const content=raw=>{const x=JSON.parse(raw);delete x.savedAt;return JSON.stringify(x)};
+  return content(a)===content(b);
+ }catch{return false}
+}
+function persist(snapshot=false,interactive=false){
+ if(window.deltaRestoreInProgress)return !interactive;
+ try{
+  const current=localStorage.getItem(DRAFT_KEY);
+  const x=draftPayload(),raw=JSON.stringify(x);
+  if(!sameDraft(current,lastDraft)&&!sameDraft(raw,current)){
+   status(true);
+   if(interactive&&!warned){
+    warned=true;
+    alert("This workout changed in another window. Your changes here have not been saved. Reopen Delta Lab to use the latest workout.");
+   }
+   return false;
+  }
+  warned=false;
+  if(!sameDraft(current,raw)){
+   localStorage.setItem(DRAFT_KEY,raw);lastDraft=raw;savedAt=x.savedAt;
+  }else lastDraft=current;
+  if(snapshot)localStorage.setItem(SNAP_KEY,lastDraft);
+  status();return true;
+ }catch(error){
+  status(true);
+  if(interactive)alert("Could not save this workout to device storage.");
+  return false;
+ }
+}
+window.deltaSaveDraft=()=>persist(false,true);
 function restore(){
- let x=null;try{x=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");if(!validPayload(x))x=JSON.parse(localStorage.getItem(SNAP_KEY)||"null")}catch{x=null}
+ try{lastDraft=localStorage.getItem(DRAFT_KEY)}catch{return}
+ let x=null;for(const key of [DRAFT_KEY,SNAP_KEY]){try{x=JSON.parse(localStorage.getItem(key)||"null");if(validPayload(x))break}catch{x=null}}
  if(!validPayload(x))return;
- day=x.day;draft=x.exercises;cardio=!!x.cardio;savedAt=x.savedAt||0;
+ day=x.day;draft=x.exercises;cardio=!!x.cardio;window.deltaRestoredCardio=cardio?x.cardioEntry??null:null;savedAt=x.savedAt||0;
 }
 function status(error=false){const el=document.querySelector("#sl61-status");if(el)el.textContent=error?"Could not save — check device storage":savedAt?"Saved locally · "+new Date(savedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"Ready to save";}
 function ensureFloat(){
