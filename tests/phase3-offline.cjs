@@ -11,6 +11,7 @@ const caches={
   if(!stores.has(name)) stores.set(name,new Map());
   const data=stores.get(name);
   return {
+   async keys(){return Array.from(data.keys(),url=>({url}))},
    async addAll(requests){
     const batch=[];
     for(const r of requests){
@@ -64,7 +65,23 @@ async function checkUpdate(online,quota=false){
  for(const path of paths)assert(await load(path),path);
  assert.equal(load('./index.html?check=1'),undefined);
  assert.equal(load('https://elsewhere.example/'),undefined);
+ const revision=read('index.html').match(/update-check\.js\?v=(\d+)/)[1];
+ async function inspect(rev,repair=false){
+  let response,task;
+  events.message({data:{type:"delta-cache-check",revision:rev,repair},
+   ports:[{postMessage:msg=>response=msg}],waitUntil:work=>task=work});
+  await task;return response;
+ }
+ assert.equal((await inspect('old')).current,false);
+ assert.equal((await inspect(revision)).ready,true);
+ const currentStore=stores.get('strength-lab-v20-studio-'+revision);
+ const lost=new URL('guide-media/delta-training.webp',scope).href;
+ assert(currentStore.delete(lost));assert.equal((await inspect(revision)).ready,false);
+ assert.equal(currentStore.has(lost),false);
+ fail=true;assert.equal((await inspect(revision,true)).ready,false);
+ fail=false;assert.equal((await inspect(revision,true)).ready,true);
+ assert(currentStore.has(lost));
  network=true;assert((await load('./','navigate')).ok);
  await checkUpdate(false);await checkUpdate(true,true);await checkUpdate(true);
- console.log('PASS: simulated interrupted install, old cache retention, activation, offline navigation and '+paths.length+' assets, offline update, checkpoint failure and successful update.');
+ console.log('PASS: simulated interrupted install, old cache retention, activation, offline navigation and '+paths.length+' assets, missing file detection and repair, offline update, checkpoint failure and successful update.');
 })().catch(e=>{console.error(e);process.exitCode=1});

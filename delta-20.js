@@ -37,10 +37,12 @@ function guidance(name){
  return '<section class="d20-guidance"><h3>Equipment & setup</h3><p class="d20-equipment">'+esc(d.equipment)+'</p><div class="d20-alignment"><span>Recommended alignment</span><strong>'+esc(d.alignment)+'</strong><small>Adjust for your reach and the equipment.</small></div><div class="d20-cue"><span>Set up</span><p>'+esc(d.setup)+'</p></div><div class="d20-cue"><span>Movement</span><p>'+esc(d.move)+'</p></div><div class="d20-cue"><span>Form check</span><p>'+esc(d.check)+'</p></div></section>';
 }
 window.delta20Guidance=guidance;
-function openNotes(name,onClose){
+function openNotes(name,onClose,opener=document.activeElement){
  const dialog=make("dialog","d20-sheet d20-notes");
  dialog.setAttribute("aria-label","My setup and notes: "+name);
  const title=make("h2",null,"My setup & notes"),sub=make("p","d20-sub",name),form=make("form","d20-notes-form"),status=make("p","d20-save-status");status.setAttribute("role","status");
+ // Avoid opening the iPhone keyboard until a field is intentionally tapped.
+ title.tabIndex=-1;title.setAttribute("autofocus","");
  const profileLabel=make("label",null,"Saved equipment profiles"),picker=make("select");profileLabel.append(picker);
  const label=make("label",null,"Gym / machine name"),labelInput=make("input");labelInput.type="text";labelInput.maxLength=100;labelInput.placeholder="e.g. Home gym · cable station 2";label.append(labelInput);
  const settingsBox=make("div","d20-fields"),inputMap=new Map();
@@ -76,16 +78,20 @@ function openNotes(name,onClose){
  dialog.append(title,sub,form);document.body.append(dialog);
  populate(selected(name)?.id||null);
  dialog.addEventListener("cancel",e=>{if(!safeLeave())e.preventDefault()});
- dialog.addEventListener("close",()=>{dialog.remove();onClose?.()},{once:true});
+ dialog.addEventListener("close",()=>{
+  dialog.remove();onClose?.();
+  if(opener?.isConnected&&opener!==document.body)opener.focus?.({preventScroll:true});
+ },{once:true});
  dialog.showModal();
 }
 window.delta20OpenNotes=openNotes;
+const shortcutRefresh=new WeakMap();
 function shortcut(root,name){
  const card=make("button","d20-shortcut");card.type="button";
  const head=make("span","d20-short-head"),heading=make("strong",null,"My setup & notes"),action=make("span","d20-short-action"),summary=make("span","d20-short-summary");
  head.append(heading,action);card.append(head,summary);
  const update=()=>{const p=selected(name);action.textContent=p?"Edit":"Add";card.classList.toggle("has-profile",!!p);summary.textContent=p?[p.label,format(p),p.notes].filter(Boolean).join(" · "):(getData(name)?.alignment||"Save your equipment settings")};
- update();card.onclick=()=>openNotes(name,update);
+ shortcutRefresh.set(card,update);update();card.onclick=()=>openNotes(name,update,card);
  if(root.id==="dl11-screen"){const row=root.querySelector("#dl11-guide")?.parentElement;row?.after(card);}
  else if(root.matches("dialog")){const guidance=root.querySelector(".d20-guidance");if(guidance)guidance.after(card);else root.append(card);}
  else root.append(card);
@@ -95,7 +101,7 @@ window.delta20MountNotesShortcut=shortcut;
 // Refresh any other open view of the same movement (e.g. workout behind form sheet).
 document.addEventListener("delta20notes",e=>{const name=e.detail?.name;
  const title=document.querySelector("#dl11-screen .dl11-lift")?.textContent;
- if(title===name){const current=document.querySelector("#dl11-screen .d20-shortcut");if(current){current.remove();shortcut(document.querySelector("#dl11-screen"),name)}}
+ if(title===name)shortcutRefresh.get(document.querySelector("#dl11-screen .d20-shortcut"))?.();
 });
 const original=showDetail;
 showDetail=function(){original();const root=document.querySelector("#exerciseDetail .detail");if(!root)return;
