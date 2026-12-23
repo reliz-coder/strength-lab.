@@ -120,7 +120,7 @@ function train(){if(selectedDay!==day){selectedDay=day;index=0;active=counts()[0
  const daySelect=PROGRAMS.map((x,i)=>'<option value="'+i+'" '+(i===day?"selected":"")+'>'+esc(x.name)+(i===next?" · Suggested":"")+'</option>').join("");
  const summary=draft.map((e,i)=>{
   const logged=e.sets.filter(s=>s.done).length;
-  return '<button data-start-ex="'+i+'">'+dl18Thumb(e,i)+'<span><b>'+esc(e.name)+'</b><small>'+(logged?logged+' of '+e.sets.length+' sets':e.sets.length+' sets')+' · '+esc(e.range||"")+' reps · '+esc(e.sets[0]?.weight??"—")+' lb</small></span><span class="row-end" aria-hidden="true">'+(logged===e.sets.length?"✓":"")+'</span></button>';
+  return '<button data-start-ex="'+i+'">'+dl18Thumb(e,i)+'<span><b>'+esc(e.name)+'</b><small>'+(logged?logged+' of '+e.sets.length+' sets':e.sets.length+' × '+esc(e.range||""))+'</small></span><span class="row-end" aria-hidden="true">'+(logged===e.sets.length?"✓":"")+'</span></button>';
  }).join("");
  screen.innerHTML=`<section class="d21-hero">
    <div class="d21-image">
@@ -130,11 +130,11 @@ function train(){if(selectedDay!==day){selectedDay=day;index=0;active=counts()[0
    <div class="d21-meta"><span><b>${draft.length}</b> exercises</span><span><b>${done?done+' / '+total:total}</b> sets</span><span><b>~75</b> min</span></div>
    <button class="dl11-primary" id="dl11-start">${done?"Resume workout":"Start workout"}</button>
   </section>
-  <div class="d21-section"><h2>Exercises</h2><label class="d21-change">Change workout<select id="dl11-day" aria-label="Change workout">${daySelect}</select></label></div>
+  <div class="d21-section"><h2>Session plan</h2><label class="d21-change">Change workout<select id="dl11-day" aria-label="Change workout">${daySelect}</select></label></div>
   <section class="d21-session">${summary}</section>
   ${last?'<p class="dl11-muted d21-last">Last workout · '+esc(last.program)+' · '+esc(last.date)+'</p>':''}`;
- screen.insertAdjacentHTML("beforeend",fitnessHTML());window.deltaFitnessBind(screen);screen.querySelector("#dl11-start").onclick=()=>{active=true;index=Math.max(0,draft.findIndex(e=>e.sets.some(s=>!s.done)));train();document.querySelector("main").scrollTop=0};
- screen.querySelectorAll("[data-start-ex]").forEach(b=>b.onclick=()=>{active=true;index=Number(b.dataset.startEx);train();document.querySelector("main").scrollTop=0});
+ window.Edition?.home(screen,p);screen.insertAdjacentHTML("beforeend",fitnessHTML());window.deltaFitnessBind(screen);screen.querySelector("#dl11-start").onclick=()=>{window.Edition?.start();active=true;index=Math.max(0,draft.findIndex(e=>e.sets.some(s=>!s.done)));train();document.querySelector("main").scrollTop=0};
+ screen.querySelectorAll("[data-start-ex]").forEach(b=>b.onclick=()=>{window.Edition?.start();active=true;index=Number(b.dataset.startEx);train();document.querySelector("main").scrollTop=0});
  screen.querySelector("#dl11-day").onchange=e=>{if((done||cardio||draft.some(e=>e.sets.some(s=>Number(s.reps)>0&&!s.deltaCoachApplied)))&&!confirm("Replace the unfinished workout? Export a backup first if needed.")){e.target.value=day;return}if(!persist()){e.target.value=day;return}document.querySelector("#sl62-quickskip")?.click();day=Number(e.target.value);newDraft();cardioEntry=null;cardioOpen=false;selectedDay=day;index=0;persist();train()};return;
  }
  const ex=draft[index],old=prior(ex.name),target=state.progression?.[ex.name],rec=suggestion(ex),coach=window.deltaCoachTarget?.(ex,state.sessions),j=Math.max(0,ex.sets.findIndex(s=>!s.done)),allDone=ex.sets.every(s=>s.done);
@@ -157,7 +157,7 @@ function train(){if(selectedDay!==day){selectedDay=day;index=0;active=counts()[0
   s.deltaTargetInitialized=true;persist();
   const row=screen.querySelectorAll(".dl11-table-row")[k];if(row){row.children[2].textContent=s.weight;row.children[3].textContent=s.reps;}
  }
- ed.innerHTML='<div class="dl172-sethead"><div class="dl172-setline"><strong>'+(s.done?"EDIT SET":"SET")+' '+(k+1)+' OF '+ex.sets.length+'</strong><span>'+ex.sets.filter(t=>t.done).length+' of '+ex.sets.length+' completed</span></div><div class="dl172-segments" aria-label="Set progress">'+ex.sets.map((t,i)=>'<div class="'+(t.done?'complete':i===k?'active':'upcoming')+'"><i></i><span>'+(t.done?'✓ Complete':i===k?'Active':'Upcoming')+'</span></div>').join("")+'</div></div><div class="dl11-fields">'+[["weight","Weight (lb)",0,10000,"any"],["reps","Reps",1,1000,1],["rir","Reps left",0,10,1]].map(([f,l,min,max,step])=>'<label>'+l+'<input type="number" inputmode="decimal" min="'+min+'" max="'+max+'" step="'+step+'" data-field="'+f+'" data-i="'+index+'" data-j="'+k+'" value="'+esc(s[f])+'"></label>').join("")+'</div><button class="dl11-primary" id="dl11-complete">'+(s.done?"Save set":"Complete set")+'</button>'+(s.done?'<button id="dl11-undo" class="dl11-secondary">Mark incomplete</button>':'')+'<input type="checkbox" hidden data-field="done" data-i="'+index+'" data-j="'+k+'" '+(s.done?"checked":"")+'><p class="dl11-muted">Reps left = how many more good reps you could do.'+(/dumbbell|hammer curl/i.test(ex.name)?' Enter weight per hand.':'')+'</p>';
+ ed.innerHTML='<div class="dl172-sethead"><div class="dl172-setline"><strong>'+(s.done?"EDIT SET":"SET")+' '+(k+1)+' OF '+ex.sets.length+'</strong><span>'+ex.sets.filter(t=>t.done).length+' of '+ex.sets.length+' completed</span></div><div class="dl172-segments" aria-label="Set progress">'+ex.sets.map((t,i)=>'<div class="'+(t.done?'complete':i===k?'active':'upcoming')+'"><i></i><span>'+(t.done?'✓ Complete':i===k?'Active':'Upcoming')+'</span></div>').join("")+'</div></div><div class="dl11-fields">'+[["weight","Weight (lb)",0,10000,"any"],["reps","Reps",1,1000,1],["rir","Reps left",0,10,1]].map(([f,l,min,max,step])=>'<label>'+l+'<input type="number" inputmode="decimal" min="'+min+'" max="'+max+'" step="'+step+'" data-field="'+f+'" data-i="'+index+'" data-j="'+k+'" value="'+esc(s[f])+'"></label>').join("")+'</div><button class="dl11-primary" id="dl11-complete">'+("Save set")+'</button>'+(s.done?'<button id="dl11-undo" class="dl11-secondary">Mark incomplete</button>':'')+'<input type="checkbox" hidden data-field="done" data-i="'+index+'" data-j="'+k+'" '+(s.done?"checked":"")+'><p class="dl11-muted">Reps left = how many more good reps you could do.'+(/dumbbell|hammer curl/i.test(ex.name)?' Enter weight per hand.':'')+'</p>';
  if(!s.done&&s.deltaCoachApplied){const note=document.createElement("p");note.className="dl11-muted";note.textContent="✓ Coach target applied · adjust to actual performance";ed.querySelector("#dl11-complete").after(note);}
  ed.querySelectorAll(".dl11-fields input").forEach(input=>input.addEventListener("input",()=>{if(input.value!==""&&input.checkValidity()){s[input.dataset.field]=Number(input.value);s.deltaTargetInitialized=true;s.deltaCoachApplied=false;persist();const row=screen.querySelectorAll(".dl11-table-row")[k];if(row){row.children[2].textContent=s.weight;row.children[3].textContent=s.reps;}}}));
  const comparable=state.sessions.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||Number(b.id)-Number(a.id))
@@ -193,18 +193,18 @@ function train(){if(selectedDay!==day){selectedDay=day;index=0;active=counts()[0
    screen.querySelector("#dl11-complete").click();
   };
  });
- editor(j);
+ editor(j);window.Edition?.work(screen,ex);
  if(lastCompleted&&draft.includes(lastCompleted.exercise)&&lastCompleted.exercise!==ex&&lastCompleted.exercise.sets[lastCompleted.k]?.done){
   const last=lastCompleted,button=document.createElement("button");
   button.className="dl11-secondary";button.textContent="Edit last set · "+last.exercise.name+" · Set "+(last.k+1);
   button.onclick=()=>correct(last.exercise,last.k);screen.querySelector("#dl11-editor").after(button);
  }
  bindCardio(screen);
- screen.querySelector("#dl11-finish").onclick=()=>{const [d,t]=counts();if(!d){alert("Log at least one completed set first.");return}if(d<t&&!confirm("Save this partial workout ("+d+"/"+t+" sets)?"))return;if(!persist())return;const session={id:Date.now(),date:today(),program:p.name,cardio,...(cardioEntry?{cardioActivity:structuredClone(cardioEntry)}:{}),exercises:structuredClone(draft)};state.sessions.push(session);try{save()}catch{state.sessions.pop();alert("Could not save. Your draft is still available.");return}day=(day+1)%PROGRAMS.length;newDraft();cardioEntry=null;cardioOpen=false;selectedDay=day;index=0;active=false;persist();try{localStorage.removeItem(sk)}catch{}document.querySelector("#sl62-quickskip")?.click();remember();progressionReview(session)};
+ screen.querySelector("#dl11-finish").onclick=()=>{const [d,t]=counts();if(!d){alert("Log at least one completed set first.");return}if(d<t&&!confirm("Save this partial workout ("+d+"/"+t+" sets)?"))return;if(!persist())return;const session={id:Date.now(),date:today(),program:p.name,cardio,...(cardioEntry?{cardioActivity:structuredClone(cardioEntry)}:{}),exercises:structuredClone(draft)};window.Edition?.time(session);state.sessions.push(session);try{save()}catch{state.sessions.pop();alert("Could not save. Your draft is still available.");return}window.Edition?.stop();day=(day+1)%PROGRAMS.length;newDraft();cardioEntry=null;cardioOpen=false;selectedDay=day;index=0;active=false;persist();try{localStorage.removeItem(sk)}catch{}document.querySelector("#sl62-quickskip")?.click();remember();progressionReview(session)};
 }
 trainView=train;
 const oldRender=render;render=function(){app().classList.remove("d21-detail-view");oldRender();document.body.dataset.dl11Page=page;document.querySelector("#sl71-dock")?.classList.remove("sl71-visible");if(page!=="train")document.body.classList.remove("sl71-workout-visible")};
-const oldReview=reviewView;reviewView=function(){oldReview();const a=app(),s=reviewSession;if(!s)return;const completed=s.exercises.flatMap(e=>e.sets).filter(t=>t.done),records=s.exercises.filter(e=>{const best=Math.max(0,...e.sets.filter(t=>t.done).map(t=>num(t.weight)));const old=state.sessions.filter(x=>x.id!==s.id).flatMap(x=>x.exercises.filter(z=>z.name===e.name)).flatMap(z=>z.sets.filter(t=>t.done));return old.length&&best>Math.max(...old.map(t=>num(t.weight)))});const box=document.createElement("section");box.className="dl11-card dl14-saved-summary";box.innerHTML='<div class="dl14-completion-ring" aria-hidden="true">✓</div><p class="dl11-kicker">WORKOUT SAVED</p><h1>Session complete</h1><div class="dl11-metrics"><div><strong>'+completed.length+'</strong><small>Sets logged</small></div><div><strong>'+records.length+'</strong><small>Load records</small></div><div><strong>'+s.exercises.filter(e=>e.sets.some(t=>t.done)).length+'</strong><small>Exercises</small></div></div>';a.prepend(box)};
+const oldReview=reviewView;reviewView=function(){oldReview();const a=app(),s=reviewSession;if(!s)return;const completed=s.exercises.flatMap(e=>e.sets).filter(t=>t.done),records=s.exercises.filter(e=>{const best=Math.max(0,...e.sets.filter(t=>t.done).map(t=>num(t.weight)));const old=state.sessions.filter(x=>x.id!==s.id).flatMap(x=>x.exercises.filter(z=>z.name===e.name)).flatMap(z=>z.sets.filter(t=>t.done));return old.length&&best>Math.max(...old.map(t=>num(t.weight)))});const box=document.createElement("section");box.className="dl11-card dl14-saved-summary";box.innerHTML='<div class="dl14-completion-ring" aria-hidden="true">✓</div><p class="dl11-kicker">WORKOUT SAVED</p><h1>Session complete</h1><div class="dl11-metrics"><div><strong>'+completed.length+'</strong><small>Sets logged</small></div><div><strong>'+records.length+'</strong><small>Load records</small></div><div><strong>'+s.exercises.filter(e=>e.sets.some(t=>t.done)).length+'</strong><small>Exercises</small></div></div>';a.prepend(box);window.Edition?.recap(a,s)};
 const oldProgress=progressView;
 function points(){const m=new Map();for(const s of state.sessions)for(const e of s.exercises||[]){const vals=e.sets.filter(t=>t.done&&num(t.weight)>0&&num(t.reps)>0&&num(t.reps)<=15).map(t=>num(t.weight)*(1+num(t.reps)/30));if(!vals.length)continue;if(!m.has(e.name))m.set(e.name,[]);m.get(e.name).push({date:s.date,value:Math.max(...vals)})}return m}
 function shortDate(d){const t=new Date(d+"T12:00:00");return Number.isNaN(+t)?d:t.toLocaleDateString("en-US",{month:"short",day:"numeric"})}
@@ -232,14 +232,14 @@ showLibrary=function(){
   return '<button type="button" class="d21-move" data-ex="'+esc(n)+'">'+image+'<span class="d21-copy"><b>'+esc(n)+'</b><small>'+esc(categoryName)+(inProgram.has(n)?' · In program':'')+'</small></span></button>';
  }).join("");
  list.innerHTML='<p class="d21-count" role="status">'+found.length+' '+(found.length===1?'exercise':'exercises')+'</p>'+(cards||'<p class="d21-empty">Try another name or muscle group.</p>');
- detail.hidden=true;detail.replaceChildren();
+ detail.hidden=true;detail.replaceChildren();window.Edition?.library(list,found,q);
  list.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{
   const scroller=document.querySelector("main"),top=scroller.scrollTop;
   selectedExercise=b.dataset.ex;showDetail();detail.hidden=false;
   app().classList.add("d21-detail-view");list.hidden=true;scroller.scrollTop=0;
   const back=detail.querySelector(".sl-detail-back");
   if(back){back.textContent="All results";back.onclick=()=>{
-   app().classList.remove("d21-detail-view");list.hidden=false;detail.hidden=true;detail.replaceChildren();b.focus({preventScroll:true});scroller.scrollTop=top;
+   app().classList.remove("d21-detail-view");list.hidden=false;detail.hidden=true;detail.replaceChildren();window.Edition?.library(list,found,q);b.focus({preventScroll:true});scroller.scrollTop=top;
   };back.focus({preventScroll:true})}
  });
 };

@@ -62,11 +62,18 @@ function ensureFloat(){
  let dock=document.getElementById("sl62-float");
  if(dock)return dock;
  dock=document.createElement("aside");dock.id="sl62-float";dock.className="sl62-float";dock.setAttribute("aria-label","Bottom-pinned workout rest timer");
- dock.innerHTML='<div class="sl62-summary"><button type="button" id="sl62-expand" aria-expanded="false"><span class="sl62-timer-icon dl14-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#414955" stroke-width="3"/><circle id="dl14-rest-ring" cx="20" cy="20" r="16" fill="none" stroke="#ff8a32" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" transform="rotate(-90 20 20)"/></svg></span><span class="sl62-summary-label"><small id="sl62-name">REST TIMER</small><strong id="sl62-time">0:00</strong></span><span class="sl62-expand-label">Controls ⌃</span></button><button type="button" id="sl62-quickskip" aria-label="Skip rest">Skip</button></div><div class="sl62-controls" id="sl62-controls"><button type="button" id="sl62-toggle">Pause</button><button type="button" id="sl62-plus">+30 sec</button><button type="button" id="sl62-skip">Skip rest</button></div><div class="sl62-progress"><span id="sl62-progress"></span></div>';
+ dock.innerHTML='<div class="sl62-summary"><button type="button" id="sl62-expand" aria-expanded="false"><span class="sl62-timer-icon dl14-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#414955" stroke-width="3"/><circle id="dl14-rest-ring" cx="20" cy="20" r="16" fill="none" stroke="#ff8a32" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" transform="rotate(-90 20 20)"/></svg></span><span class="sl62-summary-label"><small id="sl62-name">REST TIMER</small><strong id="sl62-time">0:00</strong></span><span class="sl62-expand-label">Controls ⌃</span></button><button type="button" id="ed-plus" aria-label="Add 15 seconds">+15s</button><button type="button" id="sl62-quickskip" aria-label="Skip rest">Skip</button></div><div class="sl62-controls" id="sl62-controls"><button type="button" id="sl62-toggle">Pause</button><button type="button" id="sl62-plus">+30 sec</button><button type="button" id="sl62-skip">Skip rest</button></div><div class="sl62-progress"><span id="sl62-progress"></span></div>';
  document.body.append(dock);
  dock.querySelector("#sl62-expand").onclick=()=>{restExpanded=!restExpanded;tick()};
  dock.querySelector("#sl62-toggle").onclick=()=>{if(restEnd){restPaused=Math.max(0,restEnd-Date.now());restEnd=0}else{restEnd=Date.now()+(restPaused??restDuration*1000);restPaused=null;restVisible=true}tick()};
- dock.querySelector("#sl62-plus").onclick=()=>{if(restEnd)restEnd+=30000;else if(restPaused!==null)restPaused+=30000;else{restDuration+=30;restPaused=restDuration*1000}restVisible=true;tick()};
+ function extend(seconds){
+  if(restEnd)restEnd+=seconds*1000;
+  else if(restPaused!==null)restPaused+=seconds*1000;
+  else{restEnd=Date.now()+seconds*1000}
+  restVisible=true;tick()
+ }
+ dock.querySelector("#sl62-plus").onclick=()=>extend(30);
+ dock.querySelector("#ed-plus").onclick=()=>extend(15);
  const skip=()=>{restEnd=0;restPaused=null;restVisible=false;restExpanded=false;tick()};
  dock.querySelector("#sl62-skip").onclick=skip;dock.querySelector("#sl62-quickskip").onclick=skip;
  return dock;

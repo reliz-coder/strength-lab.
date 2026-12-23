@@ -62,7 +62,7 @@ window.deltaProgramReview=()=>{
     result.textContent=label==="Fatigued"&&down.length>=2?"Consider a lighter rotation. Several lifts declined and you reported fatigue.":down.length?"Review "+down[0]+". Check load, rest and technique before adjusting this exercise.":groups.get("up").length?"Continue this rotation. "+groups.get("up").join(" and ")+" improved.":label==="Fatigued"?"Allow more recovery before your next hard session.":"Continue logging comparable sessions and review your next block.";
    });b.setAttribute("aria-pressed","false");choices.append(b);
   }
-  dialog.append(choices,result,button("Done",()=>dialog.close()));dialog.showModal();
+  window.Edition?.review(dialog,block,groups,choices,result);dialog.append(choices,result,button("Done",()=>dialog.close()));dialog.showModal();
  },true));
  return panel;
 };
@@ -104,7 +104,7 @@ window.deltaSignaturePhotos=async root=>{
   selected=[photos[0]?.id,photos.at(-1)?.id];draw();
  }
  function draw(){
-  panel.innerHTML='<h3>Photo comparison</h3><p>Photos stay on this device and are separate from workout backups.</p>';
+  panel.innerHTML='<h3>Photo journal</h3><p>Photos stay on this device and are separate from workout backups.</p>';
   if(readError)panel.insertAdjacentHTML("beforeend","<p>Some photos could not be loaded.</p>");
   if(photos.length){
    const grid=document.createElement("div");grid.className="review-photos";panel.append(grid);
