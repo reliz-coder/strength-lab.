@@ -1,6 +1,6 @@
 // Preserve the previous release's training envelope before any app startup code runs.
 (()=>{
- const k="delta-lab-before-21";
+ const k="delta-lab-before-212";
  try{
   const data=localStorage.getItem("strength-lab-data-v1"),draft=localStorage.getItem("strength-lab-active-draft-v1"),snapshot=localStorage.getItem("strength-lab-recovery-snapshot-v1");
   if((!data&&!draft&&!snapshot)||localStorage.getItem(k)!==null)return;
@@ -80,9 +80,7 @@ function work(screen,ex){
  const prompt=target.querySelector(".review-pair>div:last-child strong");
  if(prompt&&!prompt.textContent.endsWith("reps"))prompt.append(" reps");
  if(prev){
-  const same=prev.sets.every((t,i)=>+t.weight===+ex.sets[i].weight),cap=Number(String(ex.range).match(/\d+/g)?.at(-1))*ex.sets.length;
-  const cue=same&&prev.total<cap&&prev.rir!=null&&prev.rir>=2?" Aim for "+(prev.total+1)+" with good form.":" Keep the prescribed effort.";
-  target.querySelector("details").before(node('<p class="ed-note">Last time '+prev.total+' total reps.'+cue+'</p>'))
+  target.querySelector("details").before(node('<p class="ed-note">Last comparable workout · '+prev.total+' total reps.</p>'))
  }
  else if(!prev)target.querySelector("details").before(node('<p class="ed-note">Build a baseline with '+ex.sets.length+' controlled sets.</p>'));
  const done=ex.sets.flatMap((t,i)=>t.done?[i]:[]);
@@ -98,10 +96,10 @@ function work(screen,ex){
 }
 function recap(app,s){
  const records=wins(log()).filter(r=>r.id===s.id),r=records[0],done=s.exercises.filter(e=>e.sets.every(valid)).length;
- const panel=node(`<section class="ed"><div class="ed-rack"></div><h1>${esc(s.program)} ${done===s.exercises.length?"complete":"saved"}</h1><h2 class="ed-orange">${r?"A stronger finish.":"Session logged."}</h2><p>${r?esc(r.name)+" · "+r.total+" reps. "+r.gain+" more than your previous best at the same loads.":"Review your next targets below."}</p><div class="ed-metrics"><div>${done}/${s.exercises.length}<small>Exercises</small></div><div>${s.durationMin||s.exercises.flatMap(e=>e.sets).filter(valid).length}<small>${s.durationMin?"Minutes":"Sets"}</small></div><div>${records.length}<small>Rep records</small></div></div>${row("Next up",esc(PROGRAMS[day].short))}<button class="ed-action">Done</button><button class="ed-clear">Review next targets ↓</button></section>`);
+ const panel=node(`<section class="ed"><div class="ed-rack"></div><h1>${esc(s.program)} ${done===s.exercises.length?"complete":"saved"}</h1><h2 class="ed-orange">${r?"A stronger finish.":"Session logged."}</h2><p>${r?esc(r.name)+" · "+r.total+" reps. "+r.gain+" more than your previous best at the same loads.":"Review your next targets below."}</p><div class="ed-metrics"><div>${done}/${s.exercises.length}<small>Exercises</small></div><div>${s.durationMin||s.exercises.flatMap(e=>e.sets).filter(valid).length}<small>${s.durationMin?"Minutes":"Sets"}</small></div><div>${records.length}<small>Rep records</small></div></div>${row("Next up",esc(PROGRAMS[day].short))}<button class="ed-action">Apply selected targets</button><button class="ed-clear">Review or customize targets ↓</button></section>`);
  app.querySelector(".dl14-saved-summary")?.replaceWith(panel);
- panel.querySelector(".ed-action").onclick=()=>app.querySelector("#skip-coaching").click();
- panel.querySelector(".ed-clear").onclick=()=>panel.nextElementSibling?.scrollIntoView();
+ panel.querySelector(".ed-action").onclick=()=>app.querySelector("#save-coaching").click();
+ panel.querySelector(".ed-clear").onclick=()=>app.querySelector(".dl212-coach, .dl212-approval")?.scrollIntoView({block:"start"});
  document.querySelector("main").scrollTop=0
 }
 function chart(points,unit="",color="var(--accent)"){

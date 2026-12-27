@@ -127,3 +127,21 @@ html body #sl62-float.sl62-active #sl62-quickskip{background:transparent!importa
 html body #sl62-float.sl62-active #sl62-expand strong{color:var(--ink)!important;font-size:24px!important}
 html body #sl62-float #sl62-expand .sl62-summary-label{overflow:hidden;min-width:0}
 html body #sl62-float #sl62-expand small{max-width:100%!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 21.2 — authoritative progression target and approval feedback */
+#app #dl11-screen .dl212-target-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0 5px;font-size:12px;color:var(--quiet,#a6b3c2);line-height:1.4}
+#app #dl11-screen .dl212-source{font-size:10px;font-weight:750;letter-spacing:.07em;border-radius:5px;padding:4px 6px;background:rgba(255,140,55,.12);color:#f4a460}
+#app #dl11-screen .dl212-source.approved{background:rgba(92,204,147,.12);color:#72d5a3}
+#app #dl11-screen .dl212-approved-date{font-size:12px;color:var(--quiet,#a6b3c2)}
+#app #dl11-screen .dl212-set-note{font-size:12px;color:var(--quiet,#a6b3c2);line-height:1.4;margin:5px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#app #dl11-screen .dl212-use-target{background:transparent;border:1px solid var(--line,#454a50);border-radius:7px;color:var(--accent,#ff8a32);font-weight:650;font-size:12px;padding:7px 10px;min-height:34px}
+#app .dl212-coach{scroll-margin-top:12px;border:1px solid var(--line,#30343b);padding:16px;overflow:hidden}
+#app .dl212-coach .coach-comparison{margin:14px 0 10px}
+#app .dl212-coach .coach-top{align-items:center;flex-wrap:wrap}
+#app .dl212-coach .coach-top h3{flex:1;min-width:135px}
+#app .dl212-coach .coach-tag{white-space:normal}
+#app .dl212-coach .coach-comparison>div:last-child strong{color:var(--accent,#ff8a32)}
+#app .dl212-adjust{margin-top:10px;border-top:1px solid var(--line,#30343b);padding-top:9px;background:transparent}
+#app .dl212-adjust summary{font-weight:650;color:var(--accent,#ff8a32);cursor:pointer;min-height:32px}
+#app .dl212-approval{scroll-margin-top:12px}
+#app #coaching-status:not(:empty){color:#f3a272;font-size:13px}

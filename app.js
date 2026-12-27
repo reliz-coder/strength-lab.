@@ -370,53 +370,19 @@ render();
 
 /* Strength Lab 3.6 — progressive overload coaching */
 if(!state.progression||typeof state.progression!=="object")state.progression={};
-function repBounds(range){
- const match=String(range).match(/(\d+)\s*[–-]\s*(\d+)/);
- return match?{low:Number(match[1]),high:Number(match[2])}:null;
+function repBounds(range){return DeltaProgression.bounds(range)}
+function liftStep(name,weight){return DeltaProgression.step(name)}
+function progressionFor(exercise,priorSessions){return DeltaProgression.recommend(exercise,priorSessions)}
+// The saved target is authoritative across all screens; historical logs are never changed.
+function deltaResolvedTarget(ex){
+ const fallback=PROGRAMS[day]?.items.find(x=>x[0]===ex.name)?.[3];
+ return DeltaProgression.resolve(ex,state.sessions,state.progression,fallback);
 }
-function liftStep(name,weight){
- const small=/curl|lateral raise|fly|reverse pec|extension|pressdown|triceps|calf/i.test(name);
- const machine=/machine|pulldown|leg press|hack squat|cable|pec deck|leg extension|leg curl/i.test(name);
- const base=small?2.5:machine?5:5;
- return weight>=150?Math.max(base,10):base;
-}
-function progressionFor(exercise,priorSessions){
- const {name,range,sets}=exercise,bounds=repBounds(range);
- const completed=sets.filter(x=>x.done&&Number(x.reps)>0&&Number(x.weight)>=0);
- if(!completed.length)return null;
- const weighted=completed.filter(x=>Number(x.weight)>0);
- const weight=weighted.length?Math.max(...weighted.map(x=>Number(x.weight))):0;
- const comparable=completed.filter(x=>Math.abs(Number(x.weight)-weight)<0.01);
- const avgReps=comparable.reduce((a,x)=>a+Number(x.reps),0)/comparable.length;
- const minReps=Math.min(...comparable.map(x=>Number(x.reps)));
- const maxRir=Math.max(...comparable.map(x=>Number.isFinite(Number(x.rir))?Number(x.rir):2));
- const minRir=Math.min(...comparable.map(x=>Number.isFinite(Number(x.rir))?Number(x.rir):2));
- const previous=priorSessions.slice().reverse().flatMap(sess=>sess.exercises||[]).find(x=>x.name===name&&x.sets?.some(y=>y.done));
- const prevCompleted=previous?.sets?.filter(x=>x.done&&Number(x.reps)>0)||[];
- const prevAvg=prevCompleted.length?prevCompleted.reduce((a,x)=>a+Number(x.reps),0)/prevCompleted.length:null;
- const low=bounds?.low??8,high=bounds?.high??12;
- let targetWeight=weight,targetReps=Math.min(high,Math.max(low,Math.round(avgReps)+1)),reason="",kind="reps";
- if(weight===0){
-  kind="bodyweight";targetWeight=0;targetReps=Math.min(high,Math.max(low,Math.round(avgReps)+1));
-  reason="Keep bodyweight resistance and add one controlled rep when ready.";
- }else if(minReps<low-1||minRir===0&&avgReps<low){
-  kind="reduce";targetWeight=Math.max(0,weight-liftStep(name,weight));targetReps=low;
-  reason="At least one working set fell below the target range. A small reduction may restore quality reps.";
- }else if(comparable.length>=2&&comparable.every(x=>Number(x.reps)>=high&&Number(x.rir)>=1&&Number(x.rir)<=3)){
-  kind="increase";targetWeight=weight+liftStep(name,weight);targetReps=low;
-  reason="All comparable completed sets reached the top of the range with 1–3 reps in reserve.";
- }else if(minRir===0){
-  kind="hold";targetReps=Math.max(low,Math.round(avgReps));
-  reason="You reached your limit on a set. Keep the load and prioritize control and recovery.";
- }else if(avgReps>=high){
-  kind="hold";targetReps=high;
-  reason="Rep targets were high, but effort or completed-set evidence was insufficient for a load increase.";
- }else{
-  kind="reps";
-  reason="Build toward the top of your rep range before adding weight.";
- }
- if(prevAvg!==null&&avgReps<prevAvg-2&&kind==="reps"){kind="hold";targetReps=Math.max(low,Math.round(avgReps));reason="Repetitions dropped versus your previous session. Hold the load while you recover."}
- return {name,kind,weight,targetWeight,targetReps,range,completed:completed.length,reason,avgReps:Math.round(avgReps*10)/10};
+function deltaSeedExercise(ex){DeltaProgression.seed(ex,deltaResolvedTarget(ex))}
+function deltaRefreshDraft(){
+ let changed=false;
+ for(const ex of draft)if(DeltaProgression.refresh(ex,deltaResolvedTarget(ex)))changed=true;
+ if(changed&&window.deltaSaveDraft)window.deltaSaveDraft();
 }
 let reviewSession=null,reviewItems=[];
 function progressionReview(session){
@@ -427,13 +393,56 @@ function progressionReview(session){
 }
 function reviewView(){
  const items=reviewItems;
- $("#app").innerHTML=header("WORKOUT SAVED / NEXT SESSION","Your progression plan.","Recommendations are based on the sets you just completed. Review each suggestion before applying it.")+
- '<div class="card"><div class="eyebrow">SESSION COMPLETE</div><h3>'+escapeHTML(reviewSession?.program||"Workout")+'</h3><p class="subtle">'+items.length+' exercises reviewed · '+escapeHTML(reviewSession?.date||today())+'</p><p class="subtle">Increase reps before weight. Your form, pain, and recovery take priority over the algorithm.</p></div>'+
- (items.length?items.map((x,i)=>'<div class="card coaching-card"><div class="coach-top"><h3>'+escapeHTML(x.name)+'</h3><span class="coach-tag '+x.kind+'">'+({increase:"Increase load",reduce:"Reduce load",reps:"Add reps",hold:"Hold steady",bodyweight:"Build reps"}[x.kind])+'</span></div><p class="subtle">'+escapeHTML(x.reason)+'</p><div class="coach-comparison"><div><small>THIS SESSION</small><strong>'+x.weight+' lb</strong><span>'+x.avgReps+' avg reps</span></div><div class="coach-arrow">→</div><div><small>NEXT SESSION</small><strong>'+x.targetWeight+' lb</strong><span>'+x.targetReps+' target reps</span></div></div><div class="coach-inputs"><label>Suggested lb<input type="number" min="0" step="2.5" data-rec="'+i+'" data-rec-field="targetWeight" value="'+x.targetWeight+'"></label><label>Target reps<input type="number" min="1" max="100" data-rec="'+i+'" data-rec-field="targetReps" value="'+x.targetReps+'"></label></div><label class="coach-accept"><input type="checkbox" data-rec-accept="'+i+'" checked> Apply next time</label></div>').join(""):'<div class="card"><p>No completed sets with reps were available for progression recommendations.</p></div>')+
- '<div class="card"><button class="primary full" id="save-coaching">Save next-session targets</button><button class="coach-skip" id="skip-coaching">Keep current targets</button><p class="subtle">Suggestions are optional. Changes affect future starting targets, not your workout history.</p></div>';
- document.querySelectorAll("[data-rec-field]").forEach(input=>input.onchange=e=>{const x=reviewItems[Number(e.target.dataset.rec)],field=e.target.dataset.recField;x[field]=Math.max(0,Number(e.target.value)||0)});
- $("#save-coaching").onclick=()=>{document.querySelectorAll("[data-rec-accept]").forEach(box=>{if(!box.checked)return;const x=reviewItems[Number(box.dataset.recAccept)];state.progression[x.name]={weight:x.targetWeight,reps:x.targetReps,updated:today()}});save();newDraft();page="train";render();window.scrollTo(0,0)};
- $("#skip-coaching").onclick=()=>{page="train";render();window.scrollTo(0,0)};
+ const report=(x,i)=>'<div class="card coaching-card dl212-coach" data-coach-card="'+i+'"><div class="coach-top"><h3>'+escapeHTML(x.name)+'</h3><span class="coach-tag '+x.kind+'">'+escapeHTML(x.title)+'</span></div><div class="coach-comparison"><div><small>THIS SESSION</small><strong>'+escapeHTML(x.weight)+' lb</strong><span>'+escapeHTML(x.avgReps)+' avg reps · '+x.completed+'/'+x.expected+' sets</span></div><div class="coach-arrow" aria-hidden="true">→</div><div><small>NEXT TARGET</small><strong data-preview-weight>'+escapeHTML(x.targetWeight)+' lb</strong><span data-preview-reps>'+escapeHTML(x.targetReps)+' reps · 2 RIR</span></div></div><p class="subtle">'+escapeHTML(x.reason)+'</p><details class="dl212-adjust"><summary>Customize target</summary><div class="coach-inputs"><label>Weight (lb)<input type="number" min="0" max="10000" step="any" inputmode="decimal" data-rec="'+i+'" data-rec-field="targetWeight" value="'+escapeHTML(x.targetWeight)+'"></label><label>Reps<input type="number" min="1" max="1000" step="1" inputmode="numeric" data-rec="'+i+'" data-rec-field="targetReps" value="'+escapeHTML(x.targetReps)+'"></label></div><p class="subtle">Only choose loads available on your equipment. Avoid large increases; form and recovery take priority.</p></details><label class="coach-accept"><input type="checkbox" data-rec-accept="'+i+'" checked> Apply next time</label></div>';
+ $("#app").innerHTML=header("WORKOUT SAVED / NEXT SESSION","Your progression plan.","Apply these recommendations, customize them, or keep your current targets.")+
+ '<div class="card"><div class="eyebrow">NEXT SESSION PLAN</div><h3>'+escapeHTML(reviewSession?.program||"Workout")+'</h3><p class="subtle">'+items.length+' exercises reviewed · '+escapeHTML(reviewSession?.date||today())+'</p><p class="subtle">Progress with controlled reps before increasing load. Your approved targets will be prefilled in future workouts on this device.</p></div>'+
+ (items.length?items.map(report).join(""):'<div class="card"><p>No completed sets with valid weight and reps were available for progression recommendations.</p></div>')+
+ '<div class="card dl212-approval"><button class="primary full" id="save-coaching">Apply selected targets &amp; continue</button><button class="coach-skip" id="skip-coaching">Keep current targets</button><p class="subtle">Unchecked exercises keep their current targets. Workout history is unchanged.</p><p id="coaching-status" role="status" aria-live="polite"></p></div>';
+ const inputs=[...document.querySelectorAll("[data-rec-field]")];
+ inputs.forEach(input=>input.oninput=()=>{
+  if(!input.checkValidity()||input.value==="")return;
+  const card=input.closest("[data-coach-card]");
+  card.querySelector(input.dataset.recField==="targetWeight"?"[data-preview-weight]":"[data-preview-reps]").textContent=input.value+(input.dataset.recField==="targetWeight"?" lb":" reps · 2 RIR");
+ });
+ function finish(accept){
+  const status=$("#coaching-status"),previous=state.progression;
+  try{
+   if(window.deltaRestoreInProgress)throw Error("Wait for your restored workout to reload.");
+   if(previous!==undefined&&(!previous||typeof previous!=="object"||Array.isArray(previous)))throw Error("Your saved targets need review. Export a backup before continuing.");
+   const raw=localStorage.getItem(KEY),persisted=raw===null?{sessions:[],measurements:[]}:JSON.parse(raw);
+   if(!persisted||!Array.isArray(persisted.sessions)||!Array.isArray(persisted.measurements))throw Error("Training storage could not be verified. Export a backup first.");
+   // A second tab or restore must not be overwritten by target approval.
+   const fields=new Set([...Object.keys(persisted),...Object.keys(state)]);
+   const value=(obj,k)=>k==="progression"&&obj[k]===undefined?{}:obj[k];
+   for(const k of fields)if(JSON.stringify(value(persisted,k))!==JSON.stringify(value(state,k)))throw Error("Training data changed in another window. Reload before approving targets.");
+   const next={...previous},chosenKeys=new Map();
+   for(const [i,x] of items.entries()){
+    const chosen=accept&&document.querySelector('[data-rec-accept="'+i+'"]').checked;
+    if(!chosen){
+     const k=DeltaProgression.key(x);if(!chosenKeys.has(k))next[k]=DeltaProgression.retain(x,previous,today(),reviewSession?.id);
+     continue;
+    }
+    const card=document.querySelector('[data-coach-card="'+i+'"]');
+    const w=card.querySelector('[data-rec-field="targetWeight"]'),r=card.querySelector('[data-rec-field="targetReps"]');
+    if(!w.value||!r.value||!w.checkValidity()||!r.checkValidity()){
+     card.querySelector("details").open=true;(w.value&&w.checkValidity()?r:w).reportValidity();return;
+    }
+    const manual=+w.value!==x.targetWeight||+r.value!==x.targetReps;
+    const entry=DeltaProgression.record(x,w.value,r.value,today(),reviewSession?.id,manual);
+    const k=DeltaProgression.key(x),earlier=chosenKeys.get(k);
+    if(earlier&&(earlier.weight!==entry.weight||earlier.reps!==entry.reps))throw Error("This exercise appears more than once. Choose one target, or make the selected targets match.");
+    chosenKeys.set(k,entry);next[k]={...(previous?.[k]||{}),...entry};
+   }
+   state.progression=next;
+   try{save()}catch(e){state.progression=previous;throw e}
+  }catch(error){status.textContent=error?.message||"Targets could not be saved. Your workout remains saved.";status.scrollIntoView?.({block:"center"});return}
+  // The finish handler already created the next day. Refresh its untouched
+  // targets only, including exercises shared by both days; never reset a draft.
+  deltaRefreshDraft();if(window.deltaSaveDraft)window.deltaSaveDraft();
+  page="train";render();window.scrollTo(0,0);document.querySelector("main")?.scrollTo(0,0);
+ }
+ $("#save-coaching").onclick=()=>finish(true);
+ $("#skip-coaching").onclick=()=>finish(false);
 }
 const previousRender36=render;
 render=function(){if(page==="review"){nav();reviewView()}else previousRender36()};
@@ -451,10 +460,6 @@ trainView=function(){
 const previousNewDraft36=newDraft;
 newDraft=function(){
  previousNewDraft36();
- for(const exercise of draft){
-  const rec=state.progression[exercise.name];
-  if(!rec)continue;
-  for(const set of exercise.sets){set.weight=rec.weight;set.reps=rec.reps}
- }
+ for(const exercise of draft)deltaSeedExercise(exercise);
 };
 render();
