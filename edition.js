@@ -1,6 +1,6 @@
 // Preserve the previous release's training envelope before any app startup code runs.
 (()=>{
- const k="delta-lab-before-212";
+ const k="delta-lab-before-213";
  try{
   const data=localStorage.getItem("strength-lab-data-v1"),draft=localStorage.getItem("strength-lab-active-draft-v1"),snapshot=localStorage.getItem("strength-lab-recovery-snapshot-v1");
   if((!data&&!draft&&!snapshot)||localStorage.getItem(k)!==null)return;
@@ -57,6 +57,7 @@ function wins(ss){
  return out.sort((a,b)=>b.gain-a.gain)
 }
 function home(screen,p){
+ if(!draft.some(e=>e.sets.some(t=>t.done))) mountPrepare(screen,p,day);
  const h=new Date().getHours(),name=read("name");
  screen.prepend(node('<h1 class="ed-hello">Good '+(h<12?"morning":h<18?"afternoon":"evening")+(name?", "+esc(name):"")+'.</h1>'));
  const durations=log().filter(s=>s.program===p.name&&s.durationMin>0&&s.exercises?.every(e=>e.sets?.every(valid))).slice(-5).map(s=>+s.durationMin);
@@ -297,3 +298,81 @@ function review(dialog,block,groups,choices,result){
 const api={home,start,time,stop,work,recap,overview,body,settings,exported,library,fuel,review};
 window.Edition=Object.fromEntries(Object.entries(api).map(([k,fn])=>[k,(...args)=>{try{return fn(...args)}catch(err){console.error("Delta Lab "+k,err)}}]));
 })();
+
+// Preparation stays in memory, outside the session clock and training draft.
+function mountPrepare(screen,program,dayIndex){
+ const start=screen.querySelector('#dl11-start');
+ const moves={
+ march:['Easy march','Stand tall. Alternate knees and swing your arms at a conversational pace.'],
+ arms:['Arm circles','Start small. Gradually widen the circles and reverse halfway.'],
+ reach:['Standing reaches','Reach one arm overhead with a gentle side bend. Alternate sides.'],
+ halo:['Light kettlebell halo','Hold the horns with both hands. Slowly circle your head, ribs down. Reverse after each rep. Use empty hands if preferred.'],
+ cat:['Cat–cow','On hands and knees, gently round and release your back with each breath.'],
+ book:['Open book','Lie on your side, knees stacked. Rotate the top arm open. Switch sides halfway.'],
+ blade:['Scapular push-up','On all fours, keep elbows straight. Let your shoulder blades draw together, then press the floor away.'],
+ push:['Kneeling push-up','Keep a straight line from knees to shoulders. Do 3–5 easy reps, then rest.'],
+ bird:['Bird dog','From hands and knees, extend opposite arm and leg. Keep hips level. Alternate slowly.'],
+ prone:['Prone Y–T–W','Lie face down, neck relaxed. Lift your arms slightly in a Y, then T, then bend elbows into a W.'],
+ row:['Standing elbow pulls','Reach forward at chest height. Draw elbows to your sides and slowly release.'],
+ ankle:['Ankle rocks','In a staggered stance, gently move the front knee over the toes. Heel stays down. Switch halfway.'],
+ squat:['Bodyweight squat','Sit down between your hips. Keep heels grounded and stand smoothly.'],
+ lunge:['Reverse step','Step back into a shallow lunge. Press through the front foot to return. Alternate sides.'],
+ goblet:['Light goblet squat','Hold a light kettlebell at your chest or clasp your hands. Do 4–6 comfortable squats, then rest.'],
+ hinge:['Hip hinge','Soften knees and send hips back with a long spine. Squeeze glutes to stand.'],
+ bridge:['Glute bridge','Lie on your back with knees bent. Press through feet to lift hips without arching your back.'],
+ dead:['Kettlebell deadlift','Hinge and bend knees to reach a light bell between your feet. Stand tall, then lower slowly. Use an unloaded hinge if needed.'],
+ ball:['Medicine ball reach','Hold a light ball near your chest. Reach forward and draw it back slowly. Empty hands work too.']
+ };
+ const routines=['arms halo cat book blade push','reach row cat book bird prone','ankle squat lunge hinge squat goblet','arms ball cat book blade prone','cat bird bridge hinge lunge dead'];
+ const keys=routines[dayIndex].split(' ');
+ const gear=['Light kettlebell','','Light kettlebell','Light medicine ball','Light kettlebell'][dayIndex];
+ const card=document.createElement('section');
+ card.className='prep';
+ card.innerHTML='<header><strong>Prepare</strong><small>Optional</small></header><p>Mat'+(gear?' · '+gear+' optional':' · Bodyweight')+'</p><div class="dur"></div><button class="begin">Begin warm-up</button>';
+ start.before(card);
+ let minutes=12;
+ const dur=card.querySelector('.dur');
+ for(const n of [10,12,15]){
+  const b=document.createElement('button');b.textContent=n+' min';
+  b.onclick=()=>{minutes=n;for(const el of dur.children)el.setAttribute('aria-pressed',String(el===b))};
+  dur.append(b);if(n===minutes)b.click();
+ }
+ card.querySelector('.begin').onclick=()=>{
+  const sequence=['march',...keys], lengths=[minutes===15?3:2,...keys.map((_,i)=>minutes===15||i<(minutes-8)?2:1)];
+  const modal=document.createElement('dialog');modal.className='prep';
+  document.body.append(modal);
+  let index=0,remaining=0,end=0,timer;
+  function show(){
+   clearInterval(timer);
+   const finished=index===sequence.length;
+   const move=moves[sequence[index]];
+   modal.innerHTML='<header><strong>'+program.short+' · Prepare</strong><button class="exit">Close</button></header><div class="steps">'+sequence.map((_,i)=>'<i class="'+(i<index?'done':i===index?'now':'')+'"></i>').join('')+'</div>'+
+   (finished?'<h2 tabindex="-1">Ready to lift?</h2><p>Ease into heavier lifts with lighter practice sets as needed.</p>':
+   '<small>Step '+(index+1)+' of 7 · '+lengths[index]+' min</small><h2 tabindex="-1">'+move[0]+'</h2><p>'+move[1]+'</p><div class="clock"><strong></strong><button class="pause">Pause</button></div><small>Keep it easy. Rest as needed during each interval.</small>')+
+   '<button class="begin">'+(finished?'Start workout':'Next step')+'</button>'+
+   (index?'<button class="prev">Previous step</button>':'')+
+   (!finished?'<button class="skip">Skip to workout</button>':'');
+   const q=s=>modal.querySelector(s);
+   q('h2').focus();
+   const train=()=>{modal.close();start.click()};
+   q('.exit').onclick=()=>modal.close();
+   q('.begin').onclick=finished?train:()=>{index++;show()};
+   if(index)q('.prev').onclick=()=>{index--;show()};
+   if(finished)return;
+   q('.skip').onclick=train;
+   const pause=q('.pause'),clock=q('.clock strong');
+   remaining=lengths[index]*60000;
+   function tick(){
+    remaining=Math.max(0,end-Date.now());
+    const s=Math.ceil(remaining/1000);
+    clock.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+    if(!s){clearInterval(timer);pause.disabled=true;pause.textContent='Done';q('.begin').textContent='Continue'}
+   }
+   function run(){end=Date.now()+remaining;timer=setInterval(tick,200);tick();pause.textContent='Pause'}
+   pause.onclick=()=>{if(pause.textContent==='Pause'){clearInterval(timer);tick();if(remaining)pause.textContent='Resume'}else run()};
+   run();
+  }
+  modal.onclose=()=>{clearInterval(timer);modal.remove()};
+  modal.showModal();show();
+ };
+}

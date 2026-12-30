@@ -145,3 +145,30 @@ html body #sl62-float #sl62-expand small{max-width:100%!important;overflow:hidde
 #app .dl212-adjust summary{font-weight:650;color:var(--accent,#ff8a32);cursor:pointer;min-height:32px}
 #app .dl212-approval{scroll-margin-top:12px}
 #app #coaching-status:not(:empty){color:#f3a272;font-size:13px}
+
+#app #dl11-screen .dl172-sethead{flex-direction:column;align-items:stretch;gap:9px}
+#app #dl11-screen .dl172-setline span{display:inline;font-size:12px!important;color:var(--quiet)!important}
+#app #dl11-screen .dl172-segments div i{background:var(--line);transition:background .24s}
+#app #dl11-screen .dl172-segments div.complete i,.prep .done{background:#43b48a}
+#app #dl11-screen .dl172-segments div.active i,.prep .now{background:var(--action)}
+#app #dl11-screen .dl172-segments div span{display:block;margin-top:5px;font-size:clamp(10px,3vw,12px)!important;color:var(--quiet)!important}
+#app #dl11-screen .dl172-segments div.active span{color:var(--accent)!important;font-weight:700}
+#app .prep,dialog.prep{background:var(--surface);color:var(--ink);padding:18px;border-radius:21px;border:1px solid var(--line);text-align:left}
+#app .prep{margin:14px 0}
+dialog.prep{width:min(92%,430px);max-height:90dvh;margin:auto}
+dialog.prep::backdrop{background:#000b;backdrop-filter:blur(6px)}
+.prep header,.prep .clock,.prep .dur,.prep .steps{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.prep header strong{font-size:20px;letter-spacing:-.5px}
+.prep small,.prep p{color:var(--quiet)!important;line-height:1.5}
+.prep p{margin:6px 0 14px;font-size:15px}
+.prep .steps{margin:20px 0}
+.prep i{height:6px;background:var(--line);flex:1;border-radius:10px}
+.prep h2{font-size:27px;letter-spacing:-.8px;margin:8px 0;outline:none}
+.prep .clock strong{font-size:46px;font-variant-numeric:tabular-nums;letter-spacing:-2px}
+.prep .clock{margin:20px 0 10px}
+#app .prep button,dialog.prep button{background:var(--control)!important;color:var(--ink)!important;min-height:44px;border:0!important;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600;margin:0}
+#app .prep .dur button{flex:1;padding:6px}
+#app .prep .dur button[aria-pressed=true]{color:var(--accent)!important;box-shadow:inset 0 0 0 1.5px var(--accent)}
+#app .prep .begin,dialog.prep .begin{width:100%;margin-top:14px;background:var(--action)!important;color:#141414!important;font-size:16px;min-height:49px}
+dialog.prep .prev,dialog.prep .skip{width:100%;background:transparent!important;margin-top:6px}
+#app .prep+#dl11-start{background:var(--control)!important;color:var(--ink)!important}
