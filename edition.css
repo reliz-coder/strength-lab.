@@ -172,3 +172,7 @@ dialog.prep::backdrop{background:#000b;backdrop-filter:blur(6px)}
 #app .prep .begin,dialog.prep .begin{width:100%;margin-top:14px;background:var(--action)!important;color:#141414!important;font-size:16px;min-height:49px}
 dialog.prep .prev,dialog.prep .skip{width:100%;background:transparent!important;margin-top:6px}
 #app .prep+#dl11-start{background:var(--control)!important;color:var(--ink)!important}
+dialog.prep img{display:block;width:100%;height:clamp(145px,30dvh,310px);object-fit:contain;background:#121214;border-radius:15px;margin:10px auto 14px}
+dialog.prep .steps{margin:10px 0 14px}
+dialog.prep .clock{margin:10px 0}
+@media(max-height:740px){dialog.prep{padding:13px}dialog.prep img{height:24dvh}dialog.prep .clock strong{font-size:36px}}

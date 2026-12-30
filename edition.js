@@ -353,7 +353,14 @@ function mountPrepare(screen,program,dayIndex){
    (index?'<button class="prev">Previous step</button>':'')+
    (!finished?'<button class="skip">Skip to workout</button>':'');
    const q=s=>modal.querySelector(s);
-   q('h2').focus();
+   if(!finished){
+    const photo=document.createElement('img');
+    photo.alt=move[0]+' · example position';
+    photo.src='./prepare/'+sequence[index]+'.webp';
+    photo.onerror=()=>photo.remove();
+    q('h2').before(photo);
+   }
+   q('h2').focus({preventScroll:true});modal.scrollTop=0;
    const train=()=>{modal.close();start.click()};
    q('.exit').onclick=()=>modal.close();
    q('.begin').onclick=finished?train:()=>{index++;show()};
