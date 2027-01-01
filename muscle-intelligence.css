@@ -1,0 +1,47 @@
+/* Delta Lab 21.4 — approved Muscle Intelligence visual treatment. */
+.mi-train,.mi-dialog,.mi-progress,.mi-summary,.mi-prepare-entry{--mi-paper:#0b0b0d;--mi-surface:#161619;--mi-control:#202024;--mi-line:#37373b;--mi-ink:#fafafa;--mi-quiet:#bcbcc2;--mi-orange:#ff954b;color:var(--mi-ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Arial,sans-serif;min-width:0;box-sizing:border-box}
+html[data-precision-theme=light] :is(.mi-train,.mi-dialog,.mi-progress,.mi-summary,.mi-prepare-entry){--mi-paper:#f6f5f3;--mi-surface:#fff;--mi-control:#f0efed;--mi-line:#d8d5d1;--mi-ink:#161616;--mi-quiet:#57575b;--mi-orange:#be550b}
+.mi-train *,.mi-dialog *,.mi-progress *,.mi-summary *,.mi-prepare-entry *{box-sizing:border-box;min-width:0}
+#app #dl11-screen .mi-train{margin:10px 0 0}
+#app #dl11-screen .mi-compact,#app .prep .mi-compact{display:grid!important;grid-template-columns:96px minmax(0,1fr) 16px!important;gap:11px!important;align-items:center;width:100%;padding:9px 10px!important;text-align:left!important;background:var(--mi-surface)!important;border:1px solid var(--mi-line)!important;border-radius:13px!important;color:var(--mi-ink)!important;margin:0!important;font-size:13px!important;font-weight:400!important;min-height:84px}
+#app .prep .mi-compact{margin:12px 0!important}
+#app .mi-compact h3,#app .mi-progress h3,#app .mi-summary h3,.mi-dialog h3{font-size:15px!important;font-weight:670!important;line-height:1.2!important;letter-spacing:-.25px!important;color:var(--mi-ink)!important;margin:0 0 5px!important}
+.mi-mini{border-radius:8px;background:#000;overflow:hidden;align-self:center;display:grid;place-items:center;min-height:64px;max-height:98px}
+.mi-mini .mi-art{width:100%;height:auto;max-height:92px;display:block}
+#app .mi-compact small{display:block;color:var(--mi-orange)!important;font-size:11px!important;line-height:1.3!important;margin-top:4px!important;font-weight:650!important}
+.mi-chevron{font-size:22px;color:var(--mi-orange);line-height:1}
+.mi-legend{display:flex;gap:6px;align-items:center;font-size:11px;line-height:1.35;margin:3px 0;color:var(--mi-ink);overflow-wrap:anywhere}
+.mi-legend i{width:8px;height:8px;flex:none;border-radius:50%;display:inline-block;background:#ff8c32}
+.mi-legend i.secondary{background:#e6b76f}.mi-legend i.other{background:#85858b}
+#app #dl11-screen .mi-session-link{display:flex!important;align-items:center;justify-content:space-between;width:100%;gap:8px;background:none!important;border:none!important;border-bottom:1px solid var(--mi-line)!important;border-radius:0!important;color:var(--mi-ink)!important;font-size:12px!important;font-weight:550!important;text-align:left!important;padding:9px 1px!important;min-height:40px;margin:0!important}
+.mi-session-link span:last-child{color:var(--mi-orange);font-weight:650;text-align:right}
+.mi-dialog{position:fixed!important;inset:0!important;margin:auto!important;width:min(100%,740px)!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important;background:var(--mi-paper)!important;color:var(--mi-ink)!important;padding:calc(14px + env(safe-area-inset-top)) 17px calc(22px + env(safe-area-inset-bottom))!important;overflow:auto!important;overscroll-behavior:contain;z-index:100000!important;color-scheme:dark}
+html[data-precision-theme=light] .mi-dialog{color-scheme:light}
+.mi-dialog::backdrop{background:#000b}.mi-modal-inner{max-width:450px;margin:0 auto}
+.mi-dialog header{display:flex;justify-content:space-between;align-items:center;text-align:center;gap:8px;margin:0 0 18px;padding:0 0 12px;border-bottom:1px solid var(--mi-line)}
+.mi-dialog header b{display:block;letter-spacing:2px;font-size:12px;color:var(--mi-ink)}.mi-dialog header small{display:block;font-size:12px;color:var(--mi-quiet);margin-top:3px}
+body .mi-dialog button.mi-back{background:var(--mi-surface)!important;border:1px solid var(--mi-line)!important;color:var(--mi-ink)!important;border-radius:10px!important;font-size:25px!important;width:42px;min-width:42px;height:42px;padding:0!important;font-weight:450!important;line-height:1}
+.mi-dialog h1{font-size:clamp(27px,7vw,34px)!important;font-weight:730;line-height:1.08;letter-spacing:-1px;margin:10px 0 7px;color:var(--mi-ink)}
+.mi-dialog h2,#app .mi-summary h2,#app .mi-progress h2{font-size:21px!important;line-height:1.15!important;font-weight:680!important;letter-spacing:-.6px!important;color:var(--mi-ink)!important;margin:0 0 6px!important}
+.mi-dialog p,#app .mi-summary p,#app .mi-progress p{font-size:13px!important;line-height:1.4!important;color:var(--mi-quiet)!important;margin:5px 0 10px!important}
+.mi-dialog .mi-panel,#app .mi-panel{background:var(--mi-surface)!important;border:1px solid var(--mi-line)!important;border-radius:14px!important;padding:12px!important;margin:12px 0!important;color:var(--mi-ink)!important}
+.mi-line{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;line-height:1.4;color:var(--mi-ink);overflow-wrap:anywhere}
+.mi-line>*{min-width:0}.mi-line b:last-child,.mi-line strong:last-child{text-align:right}.mi-line>span:last-child{color:var(--mi-quiet);font-size:12px}.mi-panel>.mi-line+.mi-line{border-top:1px solid var(--mi-line);padding-top:10px;margin-top:10px}
+.mi-view-tabs{display:flex;gap:5px;margin:13px 0}
+body .mi-view-tabs button,#app .mi-view-tabs button{flex:1 1 0!important;min-width:0!important;min-height:40px!important;background:var(--mi-control)!important;border:1px solid var(--mi-line)!important;color:var(--mi-ink)!important;border-radius:8px!important;font-size:12px!important;font-weight:650!important;line-height:1.2!important;padding:9px 4px!important;margin:0!important}
+body .mi-view-tabs button[aria-pressed=true],#app .mi-view-tabs button[aria-pressed=true]{background:#ff954b!important;border-color:#ff954b!important;color:#111!important}
+.mi-artbox{position:relative;background:#000;border:1px solid #2a2a2d;border-radius:13px;overflow:hidden;padding:6px;margin:0}
+.mi-artbox .mi-art{display:block;width:100%;height:auto;max-height:340px;overflow:hidden;background:#000;border-radius:8px}
+.mi-artlabels{display:flex;justify-content:space-around;color:#bcbcc2;font-size:10px;font-weight:650;letter-spacing:1px;padding:5px 0}
+.mi-legends{display:flex;flex-wrap:wrap;justify-content:space-around;gap:7px;padding:9px 0}
+.mi-cue{border-left:3px solid #ff954b;background:var(--mi-surface);border-radius:9px;padding:11px 12px;margin:10px 0}
+.mi-foot,.mi-dialog .mi-foot,#app .mi-foot{font-size:11px!important;line-height:1.45!important;color:var(--mi-quiet)!important;margin:9px 0!important}
+.mi-volume{margin:12px 0}.mi-volume b{font-size:13px;color:var(--mi-ink)}.mi-volume .mi-line span{font-size:12px;color:var(--mi-quiet);text-align:right}
+.mi-volume small,#app .mi-volume small{font-size:11px!important;color:var(--mi-quiet)!important;margin-top:4px;display:block}
+.mi-volume-track{height:6px;border-radius:10px;background:color-mix(in srgb,var(--mi-quiet) 24%,transparent);overflow:hidden;margin-top:7px}.mi-volume-track i{display:block;height:100%;background:#ff954b;border-radius:10px}
+.mi-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0;text-align:center}.mi-metrics>div+div{border-left:1px solid var(--mi-line)}.mi-metrics strong{font-size:clamp(20px,6vw,26px);font-weight:700;display:block;letter-spacing:-.6px}.mi-metrics small{font-size:11px;color:var(--mi-quiet)}
+body .mi-dialog button.mi-primary,#app .mi-summary button.mi-primary{background:#ff954b!important;color:#111!important;border:0!important;border-radius:10px!important;font-size:15px!important;font-weight:700!important;min-height:46px!important;width:100%;margin:9px 0 4px!important;padding:10px!important}
+body .mi-dialog button.mi-secondary,#app .mi-summary button.mi-secondary{background:var(--mi-control)!important;color:var(--mi-ink)!important;border:1px solid var(--mi-line)!important;border-radius:10px!important;font-weight:650!important;min-height:44px!important;width:100%;font-size:13px!important;margin:5px 0!important;padding:10px!important}
+#app .mi-progress select{background:var(--mi-control)!important;color:var(--mi-ink)!important;border:1px solid var(--mi-line)!important;width:100%;margin:6px 0 10px!important;min-height:44px}
+#app .mi-trend-detail strong{color:var(--mi-orange);font-size:20px;font-weight:700}#app .mi-trend-detail .mi-line{margin-top:8px}
+@media(max-width:355px){#app #dl11-screen .mi-compact,#app .prep .mi-compact{grid-template-columns:76px minmax(0,1fr) 12px!important;gap:8px!important}.mi-legends{justify-content:flex-start}.mi-dialog{padding-inline:13px!important}}
