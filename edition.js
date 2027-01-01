@@ -26,6 +26,7 @@ const read=(k,f="")=>{try{return localStorage.getItem("dl21-"+k)||f}catch{return
 function write(k,v){try{localStorage.setItem("dl21-"+k,v)}catch{alert("This preference couldn't be saved.")}}
 const goal=()=>Number(read("goal","4"))||4;
 function node(html){const t=document.createElement("template");t.innerHTML=html.trim();return t.content.firstElementChild}
+const muscleFeature=fn=>{try{return fn()}catch(error){console.warn("Muscle Intelligence unavailable",error)}};
 const row=(a,b)=>'<div class="ed-row"><span>'+a+'</span><b>'+b+'</b></div>';
 const log=()=>[...(window.deltaUniqueSessions?.(state.sessions)||state.sessions)].sort((a,b)=>String(a.date).localeCompare(String(b.date))||Number(a.id)-Number(b.id));
 const key=e=>e.name+(e.equipmentId?" · "+e.equipmentId:"");
@@ -94,13 +95,13 @@ function work(screen,ex){
   }
   q("#dl11-editor").after(history)
  }
- window.DeltaMuscle?.train(screen,ex,()=>draft,PROGRAMS[day].short);
+ muscleFeature(()=>window.DeltaMuscle?.train(screen,ex,()=>draft,PROGRAMS[day].short));
 }
 function recap(app,s){
  const records=wins(log()).filter(r=>r.id===s.id),r=records[0],done=s.exercises.filter(e=>e.sets.every(valid)).length;
  const panel=node(`<section class="ed"><p class="mi-recap-kicker">✓ ${done===s.exercises.length?"Workout complete":"Workout saved"}</p><h1>${esc(s.program)} ${done===s.exercises.length?"complete":"saved"}</h1><h2 class="ed-orange">${r?"A stronger finish.":"Session logged."}</h2><p>${r?esc(r.name)+" · "+r.total+" reps. "+r.gain+" more than your previous best at the same loads.":"Review your next targets below."}</p><div class="ed-metrics"><div>${done}/${s.exercises.length}<small>Exercises</small></div><div>${s.exercises.flatMap(e=>e.sets).filter(valid).length}<small>Sets</small></div><div>${s.durationMin||"—"}<small>Minutes</small></div></div><p class="ed-note">${records.length} rep ${records.length===1?"record":"records"}</p>${row("Next up",esc(PROGRAMS[day].short))}<button class="ed-action">Apply selected targets</button><button class="ed-clear">Review or customize targets ↓</button></section>`);
  app.querySelector(".dl14-saved-summary")?.replaceWith(panel);
- window.DeltaMuscle?.summary(panel,s);
+ muscleFeature(()=>window.DeltaMuscle?.summary(panel,s));
  panel.querySelector(".ed-action").onclick=()=>app.querySelector("#save-coaching").click();
  panel.querySelector(".ed-clear").onclick=()=>app.querySelector(".dl212-coach, .dl212-approval")?.scrollIntoView({block:"start"});
  document.querySelector("main").scrollTop=0
@@ -219,7 +220,7 @@ function overview(d,{ss,median,assessed,range,waistChange,names,gs,cut}){
  review.remove();while(d.firstChild)more.append(d.firstChild);
  d.append(panel,weekly(review));const lp=liftPanel(ss,assessed);if(lp)d.append(lp);
  const previousMap=atlas(ss,names,gs);
- const map=window.DeltaMuscle?.progress(ss,gs,range)||previousMap;
+ const map=muscleFeature(()=>window.DeltaMuscle?.progress(ss,gs,range))||previousMap;
  if(map!==previousMap){previousMap.querySelector("summary").textContent="Performance & balance details";map.append(previousMap)}
  d.append(map,review,more);if(shortcuts){
   d.append(shortcuts);shortcuts.querySelector('[data-destination=Muscles]')?.addEventListener('click',e=>{e.stopImmediatePropagation();map.open=true;map.scrollIntoView({block:'start'})})
@@ -386,6 +387,6 @@ function mountPrepare(screen,program,dayIndex){
   modal.onclose=()=>{clearInterval(timer);modal.remove()};
   modal.showModal();show();
  };
- window.DeltaMuscle?.prepare(card,()=>draft,program.short,()=>({minutes,steps:["march",...keys].map(k=>moves[k][0])}));
+ try{window.DeltaMuscle?.prepare(card,()=>draft,program.short,()=>({minutes,steps:["march",...keys].map(k=>moves[k][0])}))}catch(error){console.warn("Muscle Intelligence unavailable",error)}
 }
 
