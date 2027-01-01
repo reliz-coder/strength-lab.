@@ -98,7 +98,7 @@ function work(screen,ex){
 }
 function recap(app,s){
  const records=wins(log()).filter(r=>r.id===s.id),r=records[0],done=s.exercises.filter(e=>e.sets.every(valid)).length;
- const panel=node(`<section class="ed"><div class="ed-rack"></div><h1>${esc(s.program)} ${done===s.exercises.length?"complete":"saved"}</h1><h2 class="ed-orange">${r?"A stronger finish.":"Session logged."}</h2><p>${r?esc(r.name)+" · "+r.total+" reps. "+r.gain+" more than your previous best at the same loads.":"Review your next targets below."}</p><div class="ed-metrics"><div>${done}/${s.exercises.length}<small>Exercises</small></div><div>${s.durationMin||s.exercises.flatMap(e=>e.sets).filter(valid).length}<small>${s.durationMin?"Minutes":"Sets"}</small></div><div>${records.length}<small>Rep records</small></div></div>${row("Next up",esc(PROGRAMS[day].short))}<button class="ed-action">Apply selected targets</button><button class="ed-clear">Review or customize targets ↓</button></section>`);
+ const panel=node(`<section class="ed"><p class="mi-recap-kicker">✓ ${done===s.exercises.length?"Workout complete":"Workout saved"}</p><h1>${esc(s.program)} ${done===s.exercises.length?"complete":"saved"}</h1><h2 class="ed-orange">${r?"A stronger finish.":"Session logged."}</h2><p>${r?esc(r.name)+" · "+r.total+" reps. "+r.gain+" more than your previous best at the same loads.":"Review your next targets below."}</p><div class="ed-metrics"><div>${done}/${s.exercises.length}<small>Exercises</small></div><div>${s.exercises.flatMap(e=>e.sets).filter(valid).length}<small>Sets</small></div><div>${s.durationMin||"—"}<small>Minutes</small></div></div><p class="ed-note">${records.length} rep ${records.length===1?"record":"records"}</p>${row("Next up",esc(PROGRAMS[day].short))}<button class="ed-action">Apply selected targets</button><button class="ed-clear">Review or customize targets ↓</button></section>`);
  app.querySelector(".dl14-saved-summary")?.replaceWith(panel);
  window.DeltaMuscle?.summary(panel,s);
  panel.querySelector(".ed-action").onclick=()=>app.querySelector("#save-coaching").click();
@@ -218,7 +218,9 @@ function overview(d,{ss,median,assessed,range,waistChange,names,gs,cut}){
  const shortcuts=d.querySelector("[data-destination=Strength]")?.parentElement;
  review.remove();while(d.firstChild)more.append(d.firstChild);
  d.append(panel,weekly(review));const lp=liftPanel(ss,assessed);if(lp)d.append(lp);
- const map=window.DeltaMuscle?.progress(ss,gs,range)||atlas(ss,names,gs);
+ const previousMap=atlas(ss,names,gs);
+ const map=window.DeltaMuscle?.progress(ss,gs,range)||previousMap;
+ if(map!==previousMap){previousMap.querySelector("summary").textContent="Performance & balance details";map.append(previousMap)}
  d.append(map,review,more);if(shortcuts){
   d.append(shortcuts);shortcuts.querySelector('[data-destination=Muscles]')?.addEventListener('click',e=>{e.stopImmediatePropagation();map.open=true;map.scrollIntoView({block:'start'})})
  }
@@ -384,6 +386,6 @@ function mountPrepare(screen,program,dayIndex){
   modal.onclose=()=>{clearInterval(timer);modal.remove()};
   modal.showModal();show();
  };
- window.DeltaMuscle?.prepare(card,()=>draft,program.short);
+ window.DeltaMuscle?.prepare(card,()=>draft,program.short,()=>({minutes,steps:["march",...keys].map(k=>moves[k][0])}));
 }
 
