@@ -45,3 +45,6 @@ body .mi-dialog button.mi-secondary,#app .mi-summary button.mi-secondary{backgro
 #app .mi-progress select{background:var(--mi-control)!important;color:var(--mi-ink)!important;border:1px solid var(--mi-line)!important;width:100%;margin:6px 0 10px!important;min-height:44px}
 #app .mi-trend-detail strong{color:var(--mi-orange);font-size:20px;font-weight:700}#app .mi-trend-detail .mi-line{margin-top:8px}
 @media(max-width:355px){#app #dl11-screen .mi-compact,#app .prep .mi-compact{grid-template-columns:76px minmax(0,1fr) 12px!important;gap:8px!important}.mi-legends{justify-content:flex-start}.mi-dialog{padding-inline:13px!important}}
+
+#app .ed .mi-recap-kicker{font-size:11px!important;font-weight:750!important;letter-spacing:1.2px!important;text-transform:uppercase;color:var(--accent,#ff954b)!important;margin:14px 0 6px!important}
+#app .mi-progress .ed-card{margin:14px 0 0!important}
