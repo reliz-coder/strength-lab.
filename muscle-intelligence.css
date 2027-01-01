@@ -11,8 +11,8 @@ html[data-precision-theme=light] :is(.mi-train,.mi-dialog,.mi-progress,.mi-summa
 #app .mi-compact small{display:block;color:var(--mi-orange)!important;font-size:11px!important;line-height:1.3!important;margin-top:4px!important;font-weight:650!important}
 .mi-chevron{font-size:22px;color:var(--mi-orange);line-height:1}
 .mi-legend{display:flex;gap:6px;align-items:center;font-size:11px;line-height:1.35;margin:3px 0;color:var(--mi-ink);overflow-wrap:anywhere}
-.mi-legend i{width:8px;height:8px;flex:none;border-radius:50%;display:inline-block;background:#ff8c32}
-.mi-legend i.secondary{background:#e6b76f}.mi-legend i.other{background:#85858b}
+.mi-legend i{width:8px!important;height:8px!important;min-width:8px!important;min-height:8px!important;max-width:8px!important;max-height:8px!important;flex:0 0 8px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;display:inline-block!important;background:#ff8c32}
+.mi-legend i.mi-dot-secondary{background:#e6b76f}.mi-legend i.mi-dot-other{background:#85858b}
 #app #dl11-screen .mi-session-link{display:flex!important;align-items:center;justify-content:space-between;width:100%;gap:8px;background:none!important;border:none!important;border-bottom:1px solid var(--mi-line)!important;border-radius:0!important;color:var(--mi-ink)!important;font-size:12px!important;font-weight:550!important;text-align:left!important;padding:9px 1px!important;min-height:40px;margin:0!important}
 .mi-session-link span:last-child{color:var(--mi-orange);font-weight:650;text-align:right}
 .mi-dialog{position:fixed!important;inset:0!important;margin:auto!important;width:min(100%,740px)!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important;background:var(--mi-paper)!important;color:var(--mi-ink)!important;padding:calc(14px + env(safe-area-inset-top)) 17px calc(22px + env(safe-area-inset-bottom))!important;overflow:auto!important;overscroll-behavior:contain;z-index:100000!important;color-scheme:dark}
@@ -48,3 +48,5 @@ body .mi-dialog button.mi-secondary,#app .mi-summary button.mi-secondary{backgro
 
 #app .ed .mi-recap-kicker{font-size:11px!important;font-weight:750!important;letter-spacing:1.2px!important;text-transform:uppercase;color:var(--accent,#ff954b)!important;margin:14px 0 6px!important}
 #app .mi-progress .ed-card{margin:14px 0 0!important}
+
+#app #dl11-screen .dl172-setline{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important}
